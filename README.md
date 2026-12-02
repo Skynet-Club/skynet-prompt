@@ -9,11 +9,23 @@
 
 ## 安装
 
+Linux/macOS：
+
 ```sh
 ln -sf "$PWD/psup" ~/.local/bin/psup
 psup selftest
 opencode plugin add "$PWD/adapters/opencode-plugin"   # opencode
 ```
+
+Windows（PowerShell / cmd）：
+
+```bat
+python -m pip install --user prompt_toolkit rich
+.\psup.cmd selftest
+.\psup.cmd list
+```
+
+`psup.cmd` 会优先使用 `%LOCALAPPDATA%\Programs\Python\Python312\python.exe`，找不到时回退到 `python`。
 
 当前仓库包含 CLI、69 条数据、1:1:2 TUI 抽屉核心、opencode 适配器、DSH Web 适配器。Claude / pi / Copilot / Hermes 的宿主适配器在后续提交中补齐。
 
