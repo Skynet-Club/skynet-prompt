@@ -6,19 +6,24 @@ DeepSeek Harness 的提示词选择器：在会话输入框里按场景浏览 69
 
 ## 安装
 
-从 npm（发布后）：
+### 从 DSH 插件市场索引（推荐）
+
+1. Plugins → 实验性插件 → 打开 **Custom plugin indexes**；
+2. Discover → **Add index source**，填入：
+
+   ```text
+   https://raw.githubusercontent.com/Skynet-Club/skynet-prompt/main/adapters/dsh-plugin/market/index.json
+   ```
+
+3. 在卡片上点 **Install**，确认框显示的是 `dsh-skynet-prompt` 的 Git 来源。
+
+### 从 Git 仓库（固定提交）
 
 ```sh
-dsh plugin --profile desktop add dsh-skynet-prompt
+dsh plugin --profile desktop add "git+https://github.com/Skynet-Club/skynet-prompt.git#<commit>&path:/adapters/dsh-plugin"
 ```
 
-从 Git 仓库（换成分支/提交）：
-
-```sh
-dsh plugin --profile desktop add "git+https://github.com/<owner>/<repo>.git#<commit>&path:/adapters/dsh-plugin"
-```
-
-从本地目录：
+### 从本地目录
 
 ```sh
 dsh plugin --profile desktop add "file:C:/path/to/skynet-prompt/adapters/dsh-plugin"

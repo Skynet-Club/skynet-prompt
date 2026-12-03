@@ -31,11 +31,32 @@ git tag v0.2.0 && git push --tags
 # dsh plugin --profile desktop add "git+https://github.com/<owner>/skynet-prompt.git#<commit>&path:/adapters/dsh-plugin"
 ```
 
-## 进市场索引
+## 进市场索引（已上线）
 
-`dist/market/index.json` 是一份合法的单条索引，可以直接托管；也可以把 `plugins[0]` 合并进你要投递的公开索引（如 awesome-dsh-plugin 一类），并给仓库加 `dsh-plugin` topic。
+索引随包发布，托管在仓库里，用户可直接添加：
 
-发布前把 `publishTimestamp` 改成真实发布时间，再提 PR。
+```text
+https://raw.githubusercontent.com/Skynet-Club/skynet-prompt/main/adapters/dsh-plugin/market/index.json
+```
+
+用户在 DSH 里：Plugins → 实验性插件 → 打开 **Custom plugin indexes** → Discover → **Add index source** → 填上面的地址 → 卡片 **Install**。
+
+索引里的版本条目用 Git 来源，不依赖 npm：
+
+```json
+{ "type": "git", "url": "https://github.com/Skynet-Club/skynet-prompt", "commit": "<40 位提交>", "path": "adapters/dsh-plugin" }
+```
+
+`source.path` 必须是相对目录（`adapters/dsh-plugin`，不能带前导 `/`）；`source.url` 是仓库网页地址，DSH 会拼成 `git+<url>.git#<commit>&path:/<path>` 再安装。
+
+## 发版流程
+
+1. 改适配器版本号，必要时重新构建 `lib/`；
+2. `python scripts/build_market.py` 刷新 `NOTICE` 与 `dist/market/index.json`；
+3. 把 `adapters/dsh-plugin/market/index.json` 的 `source.commit` 改成本次插件内容所在的提交，`publishTimestamp` 改成真实发布时间；
+4. 提交并推送；`main` 上的索引立即生效，用户重开 **Manage index sources…** 即可看到新版本。
+
+> 现状说明：`scripts/build_market.py` 仍只产出 npm 源的 `dist/market/index.json`，包内的 `market/index.json` 是手改成 git 源的版本。下一步应让脚本直接产出包内 git 源索引，消掉这两份文件的差异。
 
 ## 发版检查清单
 
