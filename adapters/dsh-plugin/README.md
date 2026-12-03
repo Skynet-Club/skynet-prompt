@@ -1,0 +1,75 @@
+# dsh-skynet-prompt
+
+DeepSeek Harness 的提示词选择器：在会话输入框里按场景浏览 69 条带出处的提示词，把中文或英文正文补到光标处。
+
+![icon](assets/prompt.svg)
+
+## 安装
+
+从 npm（发布后）：
+
+```sh
+dsh plugin --profile desktop add dsh-skynet-prompt
+```
+
+从 Git 仓库（换成分支/提交）：
+
+```sh
+dsh plugin --profile desktop add "git+https://github.com/<owner>/<repo>.git#<commit>&path:/adapters/dsh-plugin"
+```
+
+从本地目录：
+
+```sh
+dsh plugin --profile desktop add "file:C:/path/to/skynet-prompt/adapters/dsh-plugin"
+```
+
+装完刷新页面（客户端插件在页面启动时加载）。
+
+## 使用
+
+| 操作 | 行为 |
+|---|---|
+| 输入 `；；` 或 `;;` | 打开选择器 |
+| `/p` 命令 | 打开选择器 |
+| 工具栏 prompt 图标 | 打开选择器 |
+
+`↑↓` 选择 · `←→` 切栏 · `Tab` 切换中/英文 · `Enter` 插入 · `Esc` 关闭。
+
+## 包内容
+
+```text
+package.json        包清单、bundle patch、客户端注入声明
+cordis.patch.yml    把宿主半边挂进 profile 的 patch
+lib/index.js        宿主半边（空壳，选择器在 Web 客户端）
+lib/client.js       打包好的 Web 客户端（含 69 条提示词数据）
+locale/zh.json      展示元数据（中文）
+locale/en.json      展示元数据（英文）
+docs/DETAIL.md      插件详情页
+assets/prompt.svg   图标
+NOTICE              逐条署名与许可
+LICENSE             MIT（代码）
+```
+
+## 数据与许可
+
+- 数据是一次构建快照，编译进 `lib/client.js`；`NOTICE` 记录条数、数据 sha256 与逐条许可。
+- 40 条明确许可（MIT 30 / CC0-1.0 10）可全文再分发；29 条按短引用 + 署名收录。
+- 代码 MIT；被引用的提示词版权归各作者。作者要求即删：删掉对应条目重新发版即可。
+
+## 开发
+
+`src/` 是源码，`lib/` 是构建产物（随仓库提交，安装不需要构建）：
+
+```sh
+pnpm add -D tsdown react react-dom
+pnpm exec tsdown            # 由 tsdown.config.mjs 产出 lib/index.js + lib/client.js
+```
+
+`src/client/index.tsx` 在构建时 `import payload from "../../../../data/prompts.json"`，所以构建需要在完整仓库里跑。改完数据或界面要重新产出 `lib/client.js`。
+
+生成 `NOTICE` 与市场索引条目：
+
+```sh
+python scripts/build_market.py
+```

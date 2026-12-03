@@ -9,13 +9,25 @@
 
 ## 安装
 
+Linux/macOS：
+
 ```sh
 ln -sf "$PWD/psup" ~/.local/bin/psup
 psup selftest
 opencode plugin add "$PWD/adapters/opencode-plugin"   # opencode
 ```
 
-当前仓库包含 CLI、69 条数据、1:1:2 TUI 抽屉核心、opencode 适配器、DSH Web 适配器。Claude / pi / Copilot / Hermes 的宿主适配器在后续提交中补齐。
+Windows（PowerShell / cmd）：
+
+```bat
+python -m pip install --user prompt_toolkit rich
+.\psup.cmd selftest
+.\psup.cmd list
+```
+
+`psup.cmd` 会优先使用 `%LOCALAPPDATA%\Programs\Python\Python312\python.exe`，找不到时回退到 `python`。
+
+当前仓库包含 CLI、69 条数据、1:1:2 TUI 抽屉核心、opencode 适配器、DSH Web 适配器、WorkBuddy Skill 适配器。Claude / pi / Copilot / Hermes 的宿主适配器在后续提交中补齐。
 
 ## 用
 
@@ -78,6 +90,24 @@ dsh plugin --profile web add "file:$PWD/adapters/dsh-plugin"
 兼容性：DSH Web 已在 Linux 与 Windows 11 验证（0.1.4 + DSH 0.2.2-rc.5）；opencode TUI 当前在 Linux 验证，Windows 原生尚未适配。
 
 输入框工具栏的 prompt 图标，或在光标处输入 `；；`（兼容 `;;`），打开上半屏 1:1:2 浮窗；浮窗宽度与会话框一致、左右对齐，停在会话框上方 8px；收起侧栏、缩放窗口时持续跟随。选择器不设搜索框，按 9 个场景目录浏览；`Tab` 切换整个窗体的中/英文，`Enter` 或「插入」补入当前光标处；`/p` 菜单项也可。图标来自 `prompt.svg`（深灰圆角方块 + 荧光绿双引号）。
+
+### WorkBuddy
+
+```sh
+python adapters/workbuddy/build.py        # 安装到 ~/.workbuddy/skills/skynet-prompt/
+python adapters/workbuddy/build.py --dry-run
+```
+
+WorkBuddy 的会话输入框不暴露第三方插件 slot/keymap/client-inject，走原生 Skill 扩展点。装成用户级 Skill 后，在会话里用 `；；` / `;;` / `/p` 触发，模型按 `SKILL.md` 查询本地文件并原样返回正文；只输入触发器时可用 `show_widget` 渲染三栏选择器。详见 `adapters/workbuddy/README.md`。
+
+想要"按热键弹窗"的手感，可另装桌面悬浮选择器（独立窗口，非 WorkBuddy 内嵌）：
+
+```sh
+python -m pip install --user PySide6-Essentials keyboard
+python adapters/workbuddy/desktop/install.py    # 静默启动器 + 开机自启
+```
+
+在 Agent 会话框敲 `；；`（或任意界面 `Ctrl+Alt+P`）弹出紧凑的三栏选择器（844×524，奥卡姆剃刀式：中栏只留标题、元信息集中在右栏详情），光标默认在左侧分类栏：`↑↓` 在当前栏移动高亮、`→` 进中间提示词栏 / `←` 回分类栏、`Tab` 切中英文、`Enter` 把正文插到输入框光标处（不覆盖已有内容）。`；；` 的两个分号会被低级钩子吞掉、不上屏。`；；` 自动弹窗带焦点上下文判断（`context.py`）：桌面 Agent（WorkBuddy / OpenCode / DeepSeek Harness / Trae / 豆包 / 扣子 / 千问办公等）用进程名精确识别，浏览器网页版 Agent 用标题、地址栏用 UIA 焦点控件排除；txt / Word / Excel / 普通网页不触发。详见 `adapters/workbuddy/desktop/README.md`。
 
 ## 数据
 

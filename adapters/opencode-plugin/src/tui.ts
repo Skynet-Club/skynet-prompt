@@ -1,19 +1,13 @@
 import { Plugin } from "@opencode/plugin/tui"
-import { execFileSync } from "node:child_process"
-import { mkdirSync, appendFileSync, existsSync } from "node:fs"
+import { mkdirSync, appendFileSync } from "node:fs"
 import { homedir } from "node:os"
 import { dirname, join } from "node:path"
-import { createSignal, type Setter } from "solid-js"
+import { createSignal } from "solid-js"
 import { createPicker } from "./picker.js"
-import {
-  PANEL_NAME, renderComposer, renderOverlay, renderPanel,
-  type Category, type Item, type PickerState,
-} from "./panel.tsx"
+import { renderComposer, renderOverlay, type Category, type Item, type PickerState } from "./panel.tsx"
+import { copyToClipboard, psupDoctorHint, resolvePsup, runPsupCached, type PsupRuntime } from "./platform.ts"
 
 const LOG = join(homedir(), ".local", "state", "skynet-prompt", "opencode-plugin.log")
-const DEFAULT_BIN = join(homedir(), ".local", "bin", "psup")
-const BIN = (globalThis as any).process?.env?.SKYNET_PROMPT_BIN
-  ?? (existsSync(DEFAULT_BIN) ? DEFAULT_BIN : "psup")
 
 function log(message: string) {
   try {
@@ -22,36 +16,12 @@ function log(message: string) {
   } catch {}
 }
 
-function psup<T>(...args: string[]): T {
-  const output = execFileSync(BIN, args, {
-    encoding: "utf8",
-    maxBuffer: 4 * 1024 * 1024,
-  })
-  return JSON.parse(output) as T
-}
-
-function copyToClipboard(text: string): boolean {
-  const attempts: Array<[string, string[]]> = [
-    ["wl-copy", ["--paste-once"]],
-    ["xclip", ["-selection", "clipboard", "-loops", "1"]],
-    ["pbcopy", []],
-  ]
-  for (const [command, args] of attempts) {
-    try {
-      execFileSync(command, args, { input: text, stdio: ["pipe", "ignore", "ignore"] })
-      return true
-    } catch (error) {
-      log(`clipboard ${command} failed: ${String(error)}`)
-    }
-  }
-  return false
-}
-
 async function appendToPrompt(context: any, text: string): Promise<boolean> {
   if (!copyToClipboard(text)) return false
+  // prompt.paste is asynchronous: it reads the clipboard after dispatch.
+  await new Promise((resolve) => setTimeout(resolve, 25))
   try {
-    await context.keymap?.dispatch?.("prompt.paste")
-    log("append via clipboard + prompt.paste")
+    context.keymap?.dispatch?.("prompt.paste")
     return true
   } catch (error) {
     log(`prompt.paste failed: ${String(error)}`)
@@ -59,45 +29,63 @@ async function appendToPrompt(context: any, text: string): Promise<boolean> {
   }
 }
 
+function loadPickerData(runtime: PsupRuntime): PickerState {
+  const categories = runPsupCached<Category[]>(runtime, ["categories"]).filter((row) => row.count > 0)
+  const items = runPsupCached<Item[]>(runtime, ["list"])
+  return { categories, items }
+}
+
 export default Plugin.define({
   id: "skynet.prompt",
   setup(context: any) {
-    log("setup")
-    const [state, setState] = createSignal<PickerState | null>(null)
-    const [overlay, setOverlay] = createSignal(false)
-    const [overlayMode, setOverlayMode] = createSignal<"home" | "session">("home")
-    let disposeSlot: (() => void) | undefined
-    let disposeApp: (() => void) | undefined
-    let disposeComposer: (() => void) | undefined
-    let appSlot = false
-    let composerSlot = false
+    const runtime = resolvePsup({
+      home: typeof context.options?.home === "string" ? context.options.home : undefined,
+      bin: typeof context.options?.bin === "string" ? context.options.bin : undefined,
+    })
+    log(`setup psup=${runtime.label}`)
 
+    const [state, setState] = createSignal<PickerState | null>(null)
+    const [open, setOpen] = createSignal(false)
+    const [route, setRoute] = createSignal<"home" | "session">("session")
+
+    let disposeComposer: (() => void) | undefined
+    let disposeOverlay: (() => void) | undefined
+    let composerSlot = false
+    let overlaySlot = false
     let previousFocus: any
+
     const rememberFocus = () => {
       previousFocus = context.renderer?.currentFocusedRenderable
     }
     const restoreFocus = () => {
-      try { previousFocus?.focus?.() } catch {}
+      try {
+        previousFocus?.focus?.()
+      } catch {}
       previousFocus = undefined
     }
 
-    const finish = (item: Item, text: string, close?: () => void) => {
-      close?.()
-      setOverlay(false)
+    const close = () => {
+      setOpen(false)
       setState(null)
       restoreFocus()
+    }
+
+    const finish = (item: Item, text: string) => {
+      const category = state()?.categories.find((row) => row.key === item.cat)
+      close()
       setTimeout(() => {
         void appendToPrompt(context, text).then((ok) => {
           if (ok) {
             context.ui.toast.show({
-              message: `已补 ${item.id}`,
+              title: `已补 ${item.id}`,
+              message: `${category?.name ?? item.cat} · ${item.zh.slice(0, 40)}`,
               variant: "success",
-              duration: 3000,
+              duration: 4000,
             })
           } else {
             void context.ui.dialog.alert({
-              title: "无法追加到输入框",
-              message: text,
+              title: "无法写入输入框",
+              message: `自动粘贴失败，请手动复制下面的正文：\n\n${text}`,
             })
           }
         })
@@ -106,61 +94,35 @@ export default Plugin.define({
 
     if (context.ui?.slot) {
       try {
-        disposeSlot = context.ui.slot({
-          append: "session.panel",
-          render: (panel: any) => {
-            const data = state()
-            if (!data) return null
-            return renderPanel({
-              panel,
-              state: data,
-              onClose: () => {
-                panel.close?.()
-                setState(null)
-              },
-              onPick: (item: Item, text: string) => finish(item, text, () => panel.close?.()),
-            })
-          },
-        })
-      } catch (error) {
-        log(`slot failed ${String(error)}`)
-      }
-      try {
-        disposeApp = context.ui.slot({
-          append: "app",
-          render: () => renderOverlay({
-            open: overlay() && (overlayMode() === "home" || !composerSlot),
-            state: state(),
-            mode: overlayMode(),
-            onClose: () => {
-              setOverlay(false)
-              setState(null)
-              restoreFocus()
-            },
-            onPick: (item: Item, text: string) => finish(item, text),
-          }),
-        })
-        appSlot = true
-      } catch (error) {
-        log(`app slot failed ${String(error)}`)
-      }
-      try {
         disposeComposer = context.ui.slot({
           append: "session.composer.top",
-          render: () => renderComposer({
-            open: overlay() && overlayMode() === "session",
-            state: state(),
-            onClose: () => {
-              setOverlay(false)
-              setState(null)
-              restoreFocus()
-            },
-            onPick: (item: Item, text: string) => finish(item, text),
-          }),
+          render: () =>
+            renderComposer({
+              open: open() && route() === "session",
+              state: state(),
+              onClose: close,
+              onPick: finish,
+            }),
         })
         composerSlot = true
       } catch (error) {
         log(`composer slot failed ${String(error)}`)
+      }
+      try {
+        disposeOverlay = context.ui.slot({
+          append: "app",
+          render: () =>
+            renderOverlay({
+              open: open() && (route() === "home" || !composerSlot),
+              state: state(),
+              mode: route(),
+              onClose: close,
+              onPick: finish,
+            }),
+        })
+        overlaySlot = true
+      } catch (error) {
+        log(`app slot failed ${String(error)}`)
       }
     } else {
       log("slot missing")
@@ -173,85 +135,55 @@ export default Plugin.define({
         {
           id: "skynet.prompt.open",
           title: "skynet-prompt：选择提示词（Alt+P）",
-          description: "在任意光标位置打开提示词选择器",
+          description: "在当前会话输入框上方打开提示词选择器",
           group: "skynet-prompt",
           palette: true,
           bind: "alt+p",
           slash: { name: "p" },
           run: async () => {
             try {
-              await runPanel(context, setState, setOverlay, setOverlayMode, appSlot, rememberFocus)
-            } catch (error) {
-              log(`picker failed: ${String(error)}`)
+              setRoute(context.ui?.router?.current?.()?.type === "session" ? "session" : "home")
+              rememberFocus()
+              if (!composerSlot && !overlaySlot) {
+                await runDialogPicker(context, runtime)
+                return
+              }
+              setState(loadPickerData(runtime))
+              setOpen(true)
+            } catch (cause) {
+              log(`picker failed: ${String(cause)}`)
               context.ui.toast.show({
                 title: "skynet-prompt",
-                message: String(error),
+                message: psupDoctorHint(runtime),
                 variant: "error",
-                duration: 5000,
+                duration: 8000,
               })
             }
           },
         },
       ],
     }))
+
     context.ui.toast.show({
-      message: "skynet-prompt 已加载：/p 或 Alt+P（任意光标）",
+      message: "skynet-prompt 已加载：/p 或 Alt+P（会话输入框上方）",
       variant: "success",
       duration: 3000,
     })
+
     return () => {
       try {
-        disposeSlot?.()
-      } catch {}
-      try {
-        disposeApp?.()
-      } catch {}
-      try {
         disposeComposer?.()
+      } catch {}
+      try {
+        disposeOverlay?.()
       } catch {}
     }
   },
 })
 
-async function runPanel(
-  context: any,
-  setState: Setter<PickerState | null>,
-  setOverlay: Setter<boolean>,
-  setOverlayMode: Setter<"home" | "session">,
-  appSlot: boolean,
-  rememberFocus: () => void,
-): Promise<void> {
-  try {
-    const route = context.ui?.router?.current?.()
-    setOverlayMode(route?.type === "session" ? "session" : "home")
-    rememberFocus()
-    const categories = psup<Category[]>("categories", "--json").filter((row) => row.count > 0)
-    const items = psup<Item[]>("list", "--json")
-    setState({ categories, items })
-    if (appSlot) {
-      setOverlay(true)
-      log(`overlay open (${route?.type ?? "unknown"})`)
-      return
-    }
-    const opened = context.ui?.panel?.open?.(PANEL_NAME, { presentation: "panel" })
-    log(`panel open ${String(opened)}`)
-    if (!opened) {
-      setState(null)
-      await runDialogPicker(context)
-    }
-  } catch (error) {
-    log(`panel failed ${String(error)}`)
-    if (appSlot) setOverlay(true)
-    else {
-      setState(null)
-      await runDialogPicker(context)
-    }
-  }
-}
-
-async function runDialogPicker(context: any): Promise<void> {
+async function runDialogPicker(context: any, runtime: PsupRuntime): Promise<void> {
   const openPicker = createPicker({
-    psup: (command: string) => psup(command, "--json"),
+    psup: (command: string) => runPsupCached<any>(runtime, [command]),
     select: (options: any) => context.ui.dialog.select(options),
     append: (text: string) => appendToPrompt(context, text),
     alert: (options: any) => context.ui.dialog.alert(options),
