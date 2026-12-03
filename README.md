@@ -2,9 +2,9 @@
 
 给 AI Agent 会话框补一条提示词：本地、只读、带出处。
 
-- 69 条提示词，9 个场景：加目标 / 加深度 / 加广度 / 加约束 / 加证据 / 加检验 / 加读者 / 加执行 / 加时间；每条都有 `zh` + `en`，选择器里 `Tab` 切换整个窗体；50 条逐字可核，12 条他人整理，7 条未核实。
+- 99 条提示词，9 个场景：加目标 / 加深度 / 加广度 / 加约束 / 加证据 / 加检验 / 加读者 / 加执行 / 加时间；每条都有 `zh` + `en`，选择器里 `Tab` 切换整个窗体；75 条逐字可核，17 条他人整理，7 条未核实。
 - 内容来自 Karpathy、Felix Rieseberg、Daniel Miessler / Fabric contributors、云中江树 / LangGPT、DAIR.AI / Elvis Saravia 和 prompts.chat 的 CC0 贡献者。
-- 官方包只发 50 条 `verbatim`；库里 69 条全部保留。选择器只显示正文和作者/来源，证据留在 `psup audit` / `psup show`。
+- 官方包只发 75 条 `verbatim`；库里 99 条全部保留。选择器只显示正文和作者/来源，证据留在 `psup audit` / `psup show`。
 - 一份 `data/prompts.json`，一个 sha256；没有 Registry、团队、审批、签名、同步、评测。
 
 ## 安装
@@ -27,7 +27,7 @@ python -m pip install --user prompt_toolkit rich
 
 `psup.cmd` 会优先使用 `%LOCALAPPDATA%\Programs\Python\Python312\python.exe`，找不到时回退到 `python`。
 
-当前仓库包含 CLI、69 条数据、1:1:2 TUI 抽屉核心、opencode 适配器、DSH Web 适配器。Claude / pi / Copilot / Hermes 的宿主适配器在后续提交中补齐。
+当前仓库包含 CLI、99 条数据、1:1:2 TUI 抽屉核心、opencode 适配器、DSH Web 适配器、WorkBuddy Skill 适配器。Claude / pi / Copilot / Hermes 的宿主适配器在后续提交中补齐。
 
 ## 用
 
@@ -91,15 +91,33 @@ dsh plugin --profile web add "file:$PWD/adapters/dsh-plugin"
 
 输入框工具栏的 prompt 图标，或在光标处输入 `；；`（兼容 `;;`），打开上半屏 1:1:2 浮窗；浮窗宽度与会话框一致、左右对齐，停在会话框上方 8px；收起侧栏、缩放窗口时持续跟随。选择器不设搜索框，按 9 个场景目录浏览；`Tab` 切换整个窗体的中/英文，`Enter` 或「插入」补入当前光标处；`/p` 菜单项也可。图标来自 `prompt.svg`（深灰圆角方块 + 荧光绿双引号）。
 
+### WorkBuddy
+
+```sh
+python adapters/workbuddy/build.py        # 安装到 ~/.workbuddy/skills/skynet-prompt/
+python adapters/workbuddy/build.py --dry-run
+```
+
+WorkBuddy 的会话输入框不暴露第三方插件 slot/keymap/client-inject，走原生 Skill 扩展点。装成用户级 Skill 后，在会话里用 `；；` / `;;` / `/p` 触发，模型按 `SKILL.md` 查询本地文件并原样返回正文；只输入触发器时可用 `show_widget` 渲染三栏选择器。详见 `adapters/workbuddy/README.md`。
+
+想要"按热键弹窗"的手感，可另装桌面悬浮选择器（独立窗口，非 WorkBuddy 内嵌）：
+
+```sh
+python -m pip install --user PySide6-Essentials keyboard
+python adapters/workbuddy/desktop/install.py    # 静默启动器 + 开机自启
+```
+
+在 Agent 会话框敲 `；；`（或任意界面 `Ctrl+Alt+P`）弹出紧凑的三栏选择器（844×524，奥卡姆剃刀式：中栏只留标题、元信息集中在右栏详情），光标默认在左侧分类栏：`↑↓` 在当前栏移动高亮、`→` 进中间提示词栏 / `←` 回分类栏、`Tab` 切中英文、`Enter` 把正文插到输入框光标处（不覆盖已有内容）。`；；` 的两个分号会被低级钩子吞掉、不上屏。`；；` 自动弹窗带焦点上下文判断（`context.py`）：桌面 Agent（WorkBuddy / OpenCode / DeepSeek Harness / Trae / 豆包 / 扣子 / 千问办公等）用进程名精确识别，浏览器网页版 Agent 用标题、地址栏用 UIA 焦点控件排除；txt / Word / Excel / 普通网页不触发。详见 `adapters/workbuddy/desktop/README.md`。
+
 ## 数据
 
 `data/prompts.json` 是唯一数据源；`data/meta.json` 记录版本、条数、sha256 和场景统计。
 
-- 50 条 `verbatim`：进入官方包。
-- 12 条 `paraphrase`：他人整理，保留在库里。
+- 75 条 `verbatim`：进入官方包。
+- 17 条 `paraphrase`：他人整理，保留在库里。
 - 7 条 `unverified`：保留在库里，不进入官方包。
 
-`psup audit` 的 `official_ready=true` 只判断 50 条官方子集；实验内容不阻塞发布。未来新增内容必须带 `source`、`evidence`、`rights`，并按同样三档标注。
+`psup audit` 的 `official_ready=true` 只判断 75 条官方子集；实验内容不阻塞发布。未来新增内容必须带 `source`、`evidence`、`rights`，并按同样三档标注。
 
 ## 开发
 
