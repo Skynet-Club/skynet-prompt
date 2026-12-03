@@ -2,6 +2,11 @@
 
 from __future__ import annotations
 
+import os
+import shutil
+from pathlib import Path
+
+from skynet_prompt.admin import AdminStore
 from skynet_prompt.drawer import BODY_ROWS, Drawer, _at_second_semicolon, _cells
 
 
@@ -200,7 +205,8 @@ def test_every_line_fits_the_terminal():
 def test_category_rows_align():
     """分隔线要落在同一格上——中文占两格，按字符 index 量会假过。"""
     d = make()
-    cols = [_cells(line.split("│")[0]) for line in flat(d)[2 : 2 + len(d.cats)]]
+    visible = min(len(d.cats), BODY_ROWS)
+    cols = [_cells(line.split("│")[0]) for line in flat(d)[2 : 2 + visible]]
     assert len(set(cols)) == 1, cols
 
 
@@ -214,12 +220,25 @@ def test_three_columns_are_one_one_two():
 
 def test_three_column_separators_align():
     d = make()
+    visible = min(len(d.cats), BODY_ROWS)
     rows = [line for line in flat(d) if line.count("│") >= 2]
-    assert len(rows) >= len(d.cats)
-    left = [_cells(line.split("│")[0]) for line in rows[: len(d.cats)]]
-    middle = [_cells(line.split("│")[1]) for line in rows[: len(d.cats)]]
+    assert len(rows) >= visible
+    left = [_cells(line.split("│")[0]) for line in rows[:visible]]
+    middle = [_cells(line.split("│")[1]) for line in rows[:visible]]
     assert len(set(left)) == 1, left
     assert len(set(middle)) == 1, middle
+
+
+def test_category_list_windows_to_keep_selection_visible():
+    """场景多到一个屏幕放不下时，光标所在的场景必须可见。"""
+    d = make()
+    if len(d.cats) <= BODY_ROWS:
+        return
+    for _ in range(len(d.cats) - 1):
+        d.key_down()
+    assert d.ci == len(d.cats) - 1
+    last = [line for line in flat(d) if "│" in line][BODY_ROWS - 1]
+    assert d.cats[-1][0] in last
 
 
 def test_right_column_shows_the_full_prompt_text():
@@ -227,3 +246,21 @@ def test_right_column_shows_the_full_prompt_text():
     want = d.current()["zh"][:12]
     right = "".join(line.split("│")[-1] for line in flat(d) if line.count("│") >= 2)
     assert want in right
+
+
+def test_drawer_reloads_after_admin_delete(tmp: Path):
+    """抽屉每次打开重读数据：后台删掉的条目不该再出现在；；里。"""
+    source = Path(__file__).resolve().parent.parent / "data"
+    target = tmp / "data"
+    shutil.copytree(source, target, ignore=shutil.ignore_patterns(".backups"))
+    os.environ["SKYNET_PROMPT_DATA"] = str(target)
+    try:
+        d = Drawer()
+        gone = d.items[0]["id"]
+        assert any(item["id"] == gone for item in d.items)
+        AdminStore(target).delete_item(gone)
+        d.reload()
+        assert all(item["id"] != gone for item in d.items)
+        assert sum(d.counts.values()) == len(d.items)
+    finally:
+        os.environ.pop("SKYNET_PROMPT_DATA", None)

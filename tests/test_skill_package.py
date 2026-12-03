@@ -20,7 +20,7 @@ def test_skill_archive_is_root_level_and_complete(tmp: Path):
     )
     assert proc.returncode == 0, proc.stderr
     result = json.loads(proc.stdout)
-    assert result["count"] == 69
+    assert result["count"] == len(json.loads((ROOT / "data" / "prompts.json").read_text(encoding="utf-8"))["items"])
 
     second = tmp / "skynet-prompt.second.skill"
     proc2 = subprocess.run(
@@ -35,7 +35,7 @@ def test_skill_archive_is_root_level_and_complete(tmp: Path):
         assert "SKILL.md" in names
         assert "README.md" in names
         assert "index.tsv" in names
-        assert len([name for name in names if name.startswith("prompts/")]) == 69
+        assert len([name for name in names if name.startswith("prompts/")]) == result["count"]
 
         skill = archive.read("SKILL.md").decode()
         assert re.search(r"(?m)^name:\s*skynet-prompt$", skill)
@@ -43,7 +43,7 @@ def test_skill_archive_is_root_level_and_complete(tmp: Path):
 
         index = archive.read("index.tsv").decode().splitlines()
         assert index[0].startswith("id\tscene\t")
-        assert len(index) == 70
+        assert len(index) == result["count"] + 1
 
         data = json.loads((ROOT / "data" / "prompts.json").read_text(encoding="utf-8"))
         for item in data["items"]:

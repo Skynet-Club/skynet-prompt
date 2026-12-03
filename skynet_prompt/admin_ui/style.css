@@ -472,7 +472,7 @@ kbd {
   .workspace { display: block; overflow: visible; }
   .rail { border-right: 0; border-bottom: 1px solid var(--line-dark); }
   .rail-heading { padding: 12px 17px 8px; }
-  .scene-list { display: flex; gap: 4px; overflow-x: auto; padding: 7px 9px; width: 100%; min-width: 0; max-width: 100%; }
+  .scene-list { display: flex; flex-wrap: wrap; gap: 4px; overflow-x: hidden; padding: 7px 9px; width: 100%; min-width: 0; max-width: 100%; align-items: center; }
   .scene-button { width: auto; min-width: max-content; border-left: 0; border-bottom: 2px solid transparent; padding: 7px 10px; }
   .scene-button.is-active { border-left: 0; border-bottom-color: var(--signal); }
   .rail-footer { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 9px 17px 12px; }

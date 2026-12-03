@@ -97,12 +97,10 @@ class Drawer:
     """两栏浏览器。状态只有「焦点在哪一栏 + 两栏各自的高亮行」。"""
 
     def __init__(self) -> None:
-        self.items, _payload = load()
-        self.counts = {key: 0 for _, key in CATS}
-        for item in self.items:
-            if item.get("cat") in self.counts:
-                self.counts[item["cat"]] += 1
-        self.cats = [(name, key) for name, key in CATS if self.counts.get(key)]
+        self.items = []
+        self.counts = {}
+        self.cats = []
+        self.reload()
         self.open = False
         self.focus = "cats"          # cats / items / detail
         self.ci = 0
@@ -115,6 +113,18 @@ class Drawer:
         self.strip = None
 
     # -- 数据 -------------------------------------------------------------
+    def reload(self) -> None:
+        """每次打开抽屉都重读数据文件：后台改过的条目立刻生效，不用重启宿主。"""
+        try:
+            self.items, _payload = load()
+        except Exception:
+            return
+        self.counts = {key: 0 for _, key in CATS}
+        for item in self.items:
+            if item.get("cat") in self.counts:
+                self.counts[item["cat"]] += 1
+        self.cats = [(name, key) for name, key in CATS if self.counts.get(key)]
+
     def rows(self) -> list[dict]:
         if not self.cats:
             return []
@@ -213,10 +223,14 @@ class Drawer:
         columns, _rows_avail = self._size()
         left_w, mid_w, right_w = self._widths(columns)
         all_rows = self.rows()
-        left_rows = self.cats
         detail = self._detail_lines(self.current(), right_w)
         self._detail_total = len(detail)
         body = BODY_ROWS
+        cat_start = 0
+        if len(self.cats) > body:
+            cat_start = max(0, min(self.ci - body + 1, len(self.cats) - body))
+        self._cat_start = cat_start
+        left_rows = self.cats[cat_start:cat_start + body]
         start = 0
         if len(all_rows) > body:
             start = max(0, min(self.ii - body + 1, len(all_rows) - body))
@@ -251,10 +265,10 @@ class Drawer:
         line((BORDER, "─" * columns))
 
         for i in range(body):
-            # 左栏：场景
+            # 左栏：场景（超出可视行时按光标开窗）
             if i < len(left_rows):
                 cname, ckey = left_rows[i]
-                active = i == self.ci
+                active = self._cat_start + i == self.ci
                 focus = active and self.focus == "cats"
                 mark = "▸ " if active else "  "
                 label = _pad(_clip(mark + cname, left_w - 6), left_w - 6)
@@ -287,6 +301,9 @@ class Drawer:
 
         more = len(all_rows) - start - len(rows)
         note = f"共 {len(all_rows)} 条" + (f" · 下面还有 {more} 条" if more else "")
+        if len(self.cats) > body:
+            note = (f"场景 {self._cat_start + 1}-{self._cat_start + len(left_rows)}"
+                    f"/{len(self.cats)}（↑↓ 翻） · " + note)
         if detail:
             note += f" · 正文 {dstart + 1}-{min(dstart + body, len(detail))}/{len(detail)}"
         line((MUTED, _clip(note, columns)))
@@ -385,6 +402,7 @@ class Drawer:
                 # 吃掉已经落在输入框里的那个分号
                 self.buffer.delete_before_cursor(1)
                 self.buffer.cancel_completion()
+            self.reload()            # 后台改过数据就立刻生效
             self.open = True
             self.focus = "cats"
             self.ci = min(self.ci, max(len(self.cats) - 1, 0))

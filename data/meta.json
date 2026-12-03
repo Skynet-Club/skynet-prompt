@@ -1,70 +1,70 @@
 {
   "schema_version": 1,
-  "version": "2026-11-26",
-  "count": 69,
-  "official_count": 50,
-  "sha256": "797ae9ff4e926aa3f90770fe084bf226c2d273a40081357576f448bda7e37af9",
+  "version": "2026-12-03",
+  "count": 99,
+  "official_count": 75,
+  "sha256": "0d589c99af7d1578f37e409ff3e8251f42fb758a295422a2d8bdd607f057f6da",
   "cats": {
     "goal": {
       "name": "加目标",
       "en": "Goal",
-      "count": 4
+      "count": 5
     },
     "depth": {
       "name": "加深度",
       "en": "Depth",
-      "count": 9
+      "count": 14
     },
     "breadth": {
       "name": "加广度",
       "en": "Breadth",
-      "count": 7
+      "count": 9
     },
     "constraint": {
       "name": "加约束",
       "en": "Constraints",
-      "count": 7
+      "count": 11
     },
     "evidence": {
       "name": "加证据",
       "en": "Evidence",
-      "count": 7
+      "count": 3
     },
     "check": {
       "name": "加检验",
       "en": "Check",
-      "count": 6
+      "count": 10
     },
     "reader": {
       "name": "加读者",
       "en": "Reader",
-      "count": 9
+      "count": 13
     },
     "execution": {
       "name": "加执行",
       "en": "Execution",
-      "count": 17
+      "count": 32
     },
     "time": {
       "name": "加时间",
       "en": "Time",
-      "count": 3
+      "count": 2
     }
   },
   "evidence": {
-    "paraphrase": 12,
+    "paraphrase": 17,
     "unverified": 7,
-    "verbatim": 50
+    "verbatim": 75
   },
   "rights": {
-    "explicit-license": 40,
-    "short-quotation-with-attribution": 29
+    "explicit-license": 25,
+    "short-quotation-with-attribution": 74
   },
   "natures": {
     "未核实": 7,
-    "本人原文": 10,
-    "他人整理": 12,
-    "项目原文": 40
+    "本人原文": 13,
+    "他人整理": 17,
+    "项目原文": 62
   },
   "require_evidence": true,
   "require_rights": true
