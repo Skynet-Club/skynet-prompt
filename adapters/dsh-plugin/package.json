@@ -27,6 +27,7 @@
     "cordis.patch.yml",
     "locale/*.json",
     "docs",
+    "market",
     "assets/prompt.svg",
     "NOTICE"
   ],

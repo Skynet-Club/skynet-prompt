@@ -1,0 +1,70 @@
+{
+  "format": 1,
+  "title": {
+    "en": "skynet-prompt",
+    "zh": "skynet-prompt 提示词库"
+  },
+  "description": {
+    "en": "Sourced prompts for AI agent conversation, browsed by scene.",
+    "zh": "给 AI 会话补一条带出处的提示词，按场景浏览。"
+  },
+  "metadata": {
+    "categories": {
+      "prompts": {
+        "title": {
+          "en": "Prompts",
+          "zh": "提示词"
+        }
+      }
+    },
+    "labels": {},
+    "sortKeys": {}
+  },
+  "plugins": [
+    {
+      "name": "dsh-skynet-prompt",
+      "title": {
+        "en": "Prompt picker",
+        "zh": "提示词选择器"
+      },
+      "description": {
+        "en": "Browse 69 sourced prompts by scene and insert the Chinese or English text at the cursor.",
+        "zh": "按场景浏览 69 条带出处的提示词，把中文或英文正文补到光标处。"
+      },
+      "icon": "data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgMTQwLjExMyAxNDAuMTEzIj4KICA8ZGVmcz4KICAgIDxzdHlsZT4KICAgICAgLmNscy0xe2ZpbGw6IzMzMzMzMztzdHJva2U6IzAwMDAwMDtzdHJva2UtbWl0ZXJsaW1pdDoxMH0KICAgICAgLmNscy0ye2ZpbGw6I2QwZmYyZH0KICAgIDwvc3R5bGU+CiAgPC9kZWZzPgogIDx0aXRsZT5Bc3NldCAyPC90aXRsZT4KICA8ZyBpZD0iTGF5ZXJfMSIgZGF0YS1uYW1lPSJMYXllciAxIj4KICAgIDxwYXRoIGQ9Ik0zNy41OTIgMC41IEwxMDIuNTIxIDAuNSBDMTIzLjAwNyAwLjUgMTM5LjYxMyAxNy4xMDcgMTM5LjYxMyAzNy41OTIgTDEzOS42MTMgMTAyLjUyMSBDMTM5LjYxMyAxMjMuMDA3IDEyMy4wMDcgMTM5LjYxMyAxMDIuNTIxIDEzOS42MTMgTDM3LjU5MiAxMzkuNjEzIEMxNy4xMDcgMTM5LjYxMyAwLjUgMTIzLjAwNyAwLjUgMTAyLjUyMSBMMC41IDM3LjU5MiBDMC41IDE3LjEwNyAxNy4xMDcgMC41IDM3LjU5MiAwLjUgWiIgY2xhc3M9ImNscy0xIi8+CiAgICA8Zz4KICAgICAgPHBhdGggZD0iTTQ1LjM5OCAzNS4zODcgTDU3LjkxNSAzNS4zODcgQzYwLjkzNyAzNS4zODcgNjMuMzg3IDM3LjgzNiA2My4zODcgNDAuODU4IEw2My4zODcgNTMuMzc1IEM2My4zODcgNTYuMzk3IDYwLjkzNyA1OC44NDYgNTcuOTE1IDU4Ljg0NiBMNDUuMzk4IDU4Ljg0NiBDNDIuMzc3IDU4Ljg0NiAzOS45MjcgNTYuMzk3IDM5LjkyNyA1My4zNzUgTDM5LjkyNyA0MC44NTggQzM5LjkyNyAzNy44MzYgNDIuMzc3IDM1LjM4NyA0NS4zOTggMzUuMzg3IFogTTQ1LjM5OCA2OS44NjQgTDU3LjkxNSA2OS44NjQgQzYwLjkzNyA2OS44NjQgNjMuMzg3IDcyLjMxNCA2My4zODcgNzUuMzM2IEw2My4zODcgODIuMzk2IEM2My4zODcgOTQuMzY4IDU5LjE1OCAxMDUuNjI3IDUwLjcwMiAxMTYuMTcyIEwzOS45MjcgMTE2LjE3MiBDNDMuNjQ2IDExMS4zODQgNDYuMjY5IDEwNy4xODEgNDcuNzk4IDEwMy41NjQgQzQ5LjA3MSAxMDAuNjA5IDQ5LjkzNyA5Ny4xOTYgNTAuMzk2IDkzLjMyNCBMMzkuOTI3IDkzLjMyNCBMMzkuOTI3IDc1LjMzNiBDMzkuOTI3IDcyLjMxNCA0Mi4zNzcgNjkuODY0IDQ1LjM5OCA2OS44NjQgWiIgY2xhc3M9ImNscy0yIi8+CiAgICAgIDxwYXRoIGQ9Ik04Mi4xOTggMzUuMzg3IEw5NC43MTUgMzUuMzg3IEM5Ny43MzcgMzUuMzg3IDEwMC4xODcgMzcuODM2IDEwMC4xODcgNDAuODU4IEwxMDAuMTg3IDUzLjM3NSBDMTAwLjE4NyA1Ni4zOTcgOTcuNzM3IDU4Ljg0NiA5NC43MTUgNTguODQ2IEw4Mi4xOTggNTguODQ2IEM3OS4xNzYgNTguODQ2IDc2LjcyNyA1Ni4zOTcgNzYuNzI3IDUzLjM3NSBMNzYuNzI3IDQwLjg1OCBDNzYuNzI3IDM3LjgzNiA3OS4xNzYgMzUuMzg3IDgyLjE5OCAzNS4zODcgWiBNODIuMTk4IDY5Ljg2NCBMOTQuNzE1IDY5Ljg2NCBDOTcuNzM3IDY5Ljg2NCAxMDAuMTg3IDcyLjMxNCAxMDAuMTg3IDc1LjMzNiBMMTAwLjE4NyA4Mi4zOTYgQzEwMC4xODcgOTQuMzY4IDk1Ljk1OCAxMDUuNjI3IDg3LjUwMSAxMTYuMTcyIEw3Ni43MjcgMTE2LjE3MiBDODAuNDQ2IDExMS4zODQgODMuMDY5IDEwNy4xODEgODQuNTk4IDEwMy41NjQgQzg1Ljg3MSAxMDAuNjA5IDg2LjczNyA5Ny4xOTYgODcuMTk2IDkzLjMyNCBMNzYuNzI3IDkzLjMyNCBMNzYuNzI3IDc1LjMzNiBDNzYuNzI3IDcyLjMxNCA3OS4xNzYgNjkuODY0IDgyLjE5OCA2OS44NjQgWiIgY2xhc3M9ImNscy0yIi8+CiAgICA8L2c+CiAgPC9nPgo8L3N2Zz4K",
+      "author": "Skynet-Club",
+      "metadata": {
+        "category": "prompts",
+        "keywords": [
+          "dsh-plugin",
+          "deepseek-harness",
+          "prompt",
+          "prompt-library",
+          "ai-agent"
+        ],
+        "labels": [],
+        "sortKeys": {}
+      },
+      "versions": [
+        {
+          "version": "0.2.0",
+          "publishTimestamp": 1796295445,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/Skynet-Club/skynet-prompt",
+            "commit": "fba352e9f4046f792ace736a694048af8944dc47",
+            "path": "adapters/dsh-plugin"
+          },
+          "engines": {
+            "dsh": "^0.2.2-rc.5"
+          }
+        }
+      ],
+      "repository": {
+        "url": "https://github.com/Skynet-Club/skynet-prompt",
+        "directory": "adapters/dsh-plugin"
+      },
+      "homepage": "https://github.com/Skynet-Club/skynet-prompt#readme"
+    }
+  ]
+}
