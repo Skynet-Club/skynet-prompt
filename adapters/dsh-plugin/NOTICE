@@ -1,15 +1,15 @@
 skynet-prompt — attribution and licensing
 =========================================
 
-Package        dsh-skynet-prompt 0.2.0
+Package        dsh-skynet-prompt 0.3.0
 Code license   MIT (see LICENSE)
-Data           data/prompts.json, version 2026-11-26
-Data sha256    797ae9ff4e926aa3f90770fe084bf226c2d273a40081357576f448bda7e37af9
-Entries        69
-Evidence       paraphrase 12 · unverified 7 · verbatim 50
-Licenses       CC0-1.0 10 · MIT 30 · not-declared 29
-Redistribution 40 full text · 29 short quotation
-Scenes         加目标 4 · 加深度 9 · 加广度 7 · 加约束 7 · 加证据 7 · 加检验 6 · 加读者 9 · 加执行 17 · 加时间 3
+Data           data/prompts.json, version 2026-12-03
+Data sha256    0d589c99af7d1578f37e409ff3e8251f42fb758a295422a2d8bdd607f057f6da
+Entries        99
+Evidence       paraphrase 17 · unverified 7 · verbatim 75
+Licenses       CC0-1.0 10 · MIT 15 · not-declared 74
+Redistribution 25 full text · 74 short quotation
+Scenes         加目标 5 · 加深度 14 · 加广度 9 · 加约束 11 · 加证据 3 · 加检验 10 · 加读者 13 · 加执行 32 · 加时间 2
 
 The full-text entries are redistributed under their own MIT or CC0-1.0
 license. The short-quotation entries keep author, date and source link;
@@ -49,30 +49,17 @@ kp-boundary-31	Constraints	Karpathy	2026-11-11	not-declared	paraphrase	他人整
 kp-boundary-32	Constraints	Karpathy	2026-11-11	not-declared	paraphrase	他人整理	https://github.com/forrestchang/andrej-karpathy-skills
 fabric-v1-improve-prompt	Depth	Daniel Miessler / Fabric contributors	2026-11-10	MIT	verbatim	项目原文	https://github.com/danielmiessler/fabric/blob/v1.4.568/data/patterns/improve_prompt/system.md
 fabric-v1-golden-rules	Constraints	Daniel Miessler / Fabric contributors	2026-11-10	MIT	verbatim	项目原文	https://github.com/danielmiessler/fabric/blob/v1.4.568/data/patterns/create_golden_rules/system.md
-fabric-v1-review-code	Check	Daniel Miessler / Fabric contributors	2026-11-10	MIT	verbatim	项目原文	https://github.com/danielmiessler/fabric/blob/v1.4.568/data/patterns/review_code/system.md
 fabric-v1-incident-analysis	Execution	Daniel Miessler / Fabric contributors	2026-11-10	MIT	verbatim	项目原文	https://github.com/danielmiessler/fabric/blob/v1.4.568/data/patterns/analyze_incident/system.md
-fabric-v1-git-changes	Time	Daniel Miessler / Fabric contributors	2026-11-10	MIT	verbatim	项目原文	https://github.com/danielmiessler/fabric/blob/v1.4.568/data/patterns/summarize_git_changes/system.md
 fabric-v1-design-doc	Execution	Daniel Miessler / Fabric contributors	2026-11-10	MIT	verbatim	项目原文	https://github.com/danielmiessler/fabric/blob/v1.4.568/data/patterns/create_design_document/system.md
 fabric-v1-extract-wisdom	Depth	Daniel Miessler / Fabric contributors	2026-11-10	MIT	verbatim	项目原文	https://github.com/danielmiessler/fabric/blob/v1.4.568/data/patterns/extract_wisdom/system.md
-fabric-v1-explain-code	Reader	Daniel Miessler / Fabric contributors	2026-11-10	MIT	verbatim	项目原文	https://github.com/danielmiessler/fabric/blob/v1.4.568/data/patterns/explain_code/system.md
 fabric-v1-falsifiability	Evidence	Daniel Miessler / Fabric contributors	2026-11-10	MIT	verbatim	项目原文	https://github.com/danielmiessler/fabric/blob/v1.4.568/data/patterns/check_falsifiability/system.md
 fabric-v1-secure-design	Constraints	Daniel Miessler / Fabric contributors	2026-11-10	MIT	verbatim	项目原文	https://github.com/danielmiessler/fabric/blob/v1.4.568/data/patterns/ask_secure_by_design_questions/system.md
-fabric-v1-analyze-paper	Evidence	Daniel Miessler / Fabric contributors	2026-11-25	MIT	verbatim	项目原文	https://github.com/danielmiessler/fabric/blob/main/data/patterns/analyze_paper/system.md
-fabric-v1-summarize	Reader	Daniel Miessler / Fabric contributors	2026-11-25	MIT	verbatim	项目原文	https://github.com/danielmiessler/fabric/blob/main/data/patterns/summarize/system.md
-fabric-v1-write-essay	Reader	Daniel Miessler / Fabric contributors	2026-11-25	MIT	verbatim	项目原文	https://github.com/danielmiessler/fabric/blob/main/data/patterns/write_essay/system.md
-fabric-v1-improve-writing	Reader	Daniel Miessler / Fabric contributors	2026-11-25	MIT	verbatim	项目原文	https://github.com/danielmiessler/fabric/blob/main/data/patterns/improve_writing/system.md
-fabric-v1-create-quiz	Check	Daniel Miessler / Fabric contributors	2026-11-25	MIT	verbatim	项目原文	https://github.com/danielmiessler/fabric/blob/main/data/patterns/create_quiz/system.md
-fabric-v1-rate-content	Evidence	Daniel Miessler / Fabric contributors	2026-11-25	MIT	verbatim	项目原文	https://github.com/danielmiessler/fabric/blob/main/data/patterns/rate_content/system.md
 fabric-v1-create-visualization	Execution	Daniel Miessler / Fabric contributors	2026-11-25	MIT	verbatim	项目原文	https://github.com/danielmiessler/fabric/blob/main/data/patterns/create_visualization/system.md
 fabric-v1-create-mermaid-visualization	Execution	Daniel Miessler / Fabric contributors	2026-11-25	MIT	verbatim	项目原文	https://github.com/danielmiessler/fabric/blob/main/data/patterns/create_mermaid_visualization/system.md
 fabric-v1-compare-and-contrast	Breadth	Daniel Miessler / Fabric contributors	2026-11-25	MIT	verbatim	项目原文	https://github.com/danielmiessler/fabric/blob/main/data/patterns/compare_and_contrast/system.md
-fabric-v1-analyze-claims	Evidence	Daniel Miessler / Fabric contributors	2026-11-25	MIT	verbatim	项目原文	https://github.com/danielmiessler/fabric/blob/main/data/patterns/analyze_claims/system.md
-fabric-v1-summarize-lecture	Time	Daniel Miessler / Fabric contributors	2026-11-25	MIT	verbatim	项目原文	https://github.com/danielmiessler/fabric/blob/main/data/patterns/summarize_lecture/system.md
 fabric-v1-extract-insights	Depth	Daniel Miessler / Fabric contributors	2026-11-25	MIT	verbatim	项目原文	https://github.com/danielmiessler/fabric/blob/main/data/patterns/extract_insights/system.md
 langgpt-autogpt	Execution	云中江树	2026-11-25	MIT	verbatim	项目原文	https://github.com/langgptai/LangGPT/blob/main/LangGPT/templates/autoGPT.md
 dair-new-words	Breadth	DAIR.AI / Elvis Saravia	2026-11-25	MIT	verbatim	项目原文	https://github.com/dair-ai/Prompt-Engineering-Guide/blob/main/pages/prompts/creativity/new-words.en.mdx
-dair-plato-dialogue	Check	DAIR.AI / Elvis Saravia	2026-11-25	MIT	verbatim	项目原文	https://github.com/dair-ai/Prompt-Engineering-Guide/blob/main/pages/prompts/evaluation/plato-dialogue.en.mdx
-dair-extract-models	Evidence	DAIR.AI / Elvis Saravia	2026-11-25	MIT	verbatim	项目原文	https://github.com/dair-ai/Prompt-Engineering-Guide/blob/main/pages/prompts/information-extraction/extract-models.en.mdx
 dair-closed-domain-qa	Execution	DAIR.AI / Elvis Saravia	2026-11-25	MIT	verbatim	项目原文	https://github.com/dair-ai/Prompt-Engineering-Guide/blob/main/pages/prompts/question-answering/closed-domain.en.mdx
 dair-explain-concept	Reader	DAIR.AI / Elvis Saravia	2026-11-25	MIT	verbatim	项目原文	https://github.com/dair-ai/Prompt-Engineering-Guide/blob/main/pages/prompts/text-summarization/explain-concept.en.mdx
 cc0-linux-terminal	Execution	f	2026-11-25	CC0-1.0	verbatim	项目原文	https://github.com/f/prompts.chat/blob/main/prompts.csv
@@ -85,5 +72,48 @@ cc0-prompt-generator	Goal	iuzn	2026-11-25	CC0-1.0	verbatim	项目原文	https://
 cc0-storyteller	Reader	devisasari	2026-11-25	CC0-1.0	verbatim	项目原文	https://github.com/f/prompts.chat/blob/main/prompts.csv
 cc0-socratic-method	Depth	devisasari	2026-11-25	CC0-1.0	verbatim	项目原文	https://github.com/f/prompts.chat/blob/main/prompts.csv
 cc0-life-coach	Goal	vduchew	2026-11-25	CC0-1.0	verbatim	项目原文	https://github.com/f/prompts.chat/blob/main/prompts.csv
-fabric-v1-find-logical-fallacies	Evidence	Daniel Miessler / Fabric contributors	2026-11-25	MIT	verbatim	项目原文	https://github.com/danielmiessler/fabric/blob/main/data/patterns/find_logical_fallacies/system.md
-fabric-v1-write-micro-essay	Reader	Daniel Miessler / Fabric contributors	2026-11-25	MIT	verbatim	项目原文	https://github.com/danielmiessler/fabric/blob/main/data/patterns/write_micro_essay/system.md
+cc-overview-01	Breadth	Anthropic / Claude Code	2026-12-03	not-declared	verbatim	项目原文	https://code.claude.com/docs/en/prompt-library
+cc-where-01	Depth	Anthropic / Claude Code	2026-12-03	not-declared	verbatim	项目原文	https://code.claude.com/docs/en/prompt-library
+cc-fix-test-01	Depth	Anthropic / Claude Code	2026-12-03	not-declared	verbatim	项目原文	https://code.claude.com/docs/en/prompt-library
+cc-write-tests-01	Check	Anthropic / Claude Code	2026-12-03	not-declared	verbatim	项目原文	https://code.claude.com/docs/en/prompt-library
+cc-tdd-01	Check	Anthropic / Claude Code	2026-12-03	not-declared	verbatim	项目原文	https://code.claude.com/docs/en/prompt-library
+cc-coverage-01	Check	Anthropic / Claude Code	2026-12-03	not-declared	verbatim	项目原文	https://code.claude.com/docs/en/prompt-library
+cc-review-01	Check	Anthropic / Claude Code	2026-12-03	not-declared	verbatim	项目原文	https://code.claude.com/docs/en/prompt-library
+cc-merge-01	Depth	Anthropic / Claude Code	2026-12-03	not-declared	verbatim	项目原文	https://code.claude.com/docs/en/prompt-library
+cc-commit-01	Execution	Anthropic / Claude Code	2026-12-03	not-declared	verbatim	项目原文	https://code.claude.com/docs/en/prompt-library
+cc-pr-01	Execution	Anthropic / Claude Code	2026-12-03	not-declared	verbatim	项目原文	https://code.claude.com/docs/en/prompt-library
+cc-release-01	Evidence	Anthropic / Claude Code	2026-12-03	not-declared	verbatim	项目原文	https://code.claude.com/docs/en/prompt-library
+cc-ci-01	Execution	Anthropic / Claude Code	2026-12-03	not-declared	verbatim	项目原文	https://code.claude.com/docs/en/prompt-library
+cc-500-01	Depth	Anthropic / Claude Code	2026-12-03	not-declared	verbatim	项目原文	https://code.claude.com/docs/en/prompt-library
+cc-build-error-01	Depth	Anthropic / Claude Code	2026-12-03	not-declared	verbatim	项目原文	https://code.claude.com/docs/en/prompt-library
+cc-data-q1-01	Reader	Anthropic / Claude Code	2026-12-03	not-declared	verbatim	项目原文	https://code.claude.com/docs/en/prompt-library
+cc-ads-01	Breadth	Anthropic / Claude Code	2026-12-03	not-declared	verbatim	项目原文	https://code.claude.com/docs/en/prompt-library
+cc-mockup-01	Execution	Anthropic / Claude Code	2026-12-03	not-declared	verbatim	项目原文	https://code.claude.com/docs/en/prompt-library
+cc-screenshot-01	Check	Anthropic / Claude Code	2026-12-03	not-declared	verbatim	项目原文	https://code.claude.com/docs/en/prompt-library
+cc-rate-limit-01	Execution	Anthropic / Claude Code	2026-12-03	not-declared	verbatim	项目原文	https://code.claude.com/docs/en/prompt-library
+cc-migration-01	Execution	Anthropic / Claude Code	2026-12-03	not-declared	verbatim	项目原文	https://code.claude.com/docs/en/prompt-library
+cc-pattern-01	Execution	Anthropic / Claude Code	2026-12-03	not-declared	verbatim	项目原文	https://code.claude.com/docs/en/prompt-library
+cc-bundle-01	Goal	Anthropic / Claude Code	2026-12-03	not-declared	verbatim	项目原文	https://code.claude.com/docs/en/prompt-library
+cc-build-log-01	Execution	Anthropic / Claude Code	2026-12-03	not-declared	verbatim	项目原文	https://code.claude.com/docs/en/prompt-library
+cc-explain-html-01	Reader	Anthropic / Claude Code	2026-12-03	not-declared	verbatim	项目原文	https://code.claude.com/docs/en/prompt-library
+anth-ellipses-01	Constraints	Anthropic	2026-12-03	not-declared	verbatim	项目原文	https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices
+anth-plaintext-01	Constraints	Anthropic	2026-12-03	not-declared	verbatim	项目原文	https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices
+anth-longtask-01	Execution	Anthropic	2026-12-03	not-declared	verbatim	项目原文	https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices
+anth-sequential-01	Execution	Anthropic	2026-12-03	not-declared	verbatim	项目原文	https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices
+anth-tool-summary-01	Reader	Anthropic	2026-12-03	not-declared	verbatim	项目原文	https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices
+anth-selfcheck-01	Check	Anthropic	2026-12-03	not-declared	verbatim	项目原文	https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices
+oai-ctx-gather-01	Execution	OpenAI	2025-08-07	not-declared	verbatim	项目原文	https://developers.openai.com/cookbook/examples/gpt-5/gpt-5_prompting_guide
+oai-ctx-low-01	Execution	OpenAI	2025-08-07	not-declared	verbatim	项目原文	https://developers.openai.com/cookbook/examples/gpt-5/gpt-5_prompting_guide
+oai-persistence-01	Time	OpenAI	2025-08-07	not-declared	verbatim	项目原文	https://developers.openai.com/cookbook/examples/gpt-5/gpt-5_prompting_guide
+oai-preambles-01	Reader	OpenAI	2025-08-07	not-declared	verbatim	项目原文	https://developers.openai.com/cookbook/examples/gpt-5/gpt-5_prompting_guide
+oai-rubric-01	Check	OpenAI	2025-08-07	not-declared	verbatim	项目原文	https://developers.openai.com/cookbook/examples/gpt-5/gpt-5_prompting_guide
+oai-code-clarity-01	Constraints	OpenAI	2025-08-07	not-declared	verbatim	项目原文	https://developers.openai.com/cookbook/examples/gpt-5/gpt-5_prompting_guide
+oai-propose-01	Execution	OpenAI	2025-08-07	not-declared	verbatim	项目原文	https://developers.openai.com/cookbook/examples/gpt-5/gpt-5_prompting_guide
+kp-ste100-01	Reader	Andrej Karpathy	2026-10-02	not-declared	paraphrase	他人整理	https://aarnphm.xyz/arena/prompts/entry-v1-57b5cc39843cc8d24d1d7e0b2b32f47dc513fb9767f8335c15aefa2696ab9a86
+kp-ste80-01	Reader	Andrej Karpathy	2026-10-02	not-declared	paraphrase	他人整理	https://aarnphm.xyz/arena/prompts/entry-v1-57b5cc39843cc8d24d1d7e0b2b32f47dc513fb9767f8335c15aefa2696ab9a86
+kp-diagram-01	Reader	Andrej Karpathy	2026-10-02	not-declared	paraphrase	他人整理	https://aarnphm.xyz/arena/prompts/entry-v1-57b5cc39843cc8d24d1d7e0b2b32f47dc513fb9767f8335c15aefa2696ab9a86
+kp-html-01	Reader	Andrej Karpathy	2026-10-02	not-declared	paraphrase	他人整理	https://aarnphm.xyz/arena/prompts/entry-v1-57b5cc39843cc8d24d1d7e0b2b32f47dc513fb9767f8335c15aefa2696ab9a86
+kp-video-01	Reader	Andrej Karpathy	2026-10-02	not-declared	paraphrase	他人整理	https://aarnphm.xyz/arena/prompts/entry-v1-57b5cc39843cc8d24d1d7e0b2b32f47dc513fb9767f8335c15aefa2696ab9a86
+sw-keyart-01	Constraints	Simon Willison	2026-08-05	not-declared	verbatim	本人原文	https://simonwillison.net/2026/Aug/5/raccoon-heist/
+sw-raccoon-desc-01	Execution	Simon Willison	2026-08-05	not-declared	verbatim	本人原文	https://simonwillison.net/2026/Aug/5/raccoon-heist/
+sw-raccoon-img-01	Execution	Simon Willison	2026-08-05	not-declared	verbatim	本人原文	https://simonwillison.net/2026/Aug/5/raccoon-heist/

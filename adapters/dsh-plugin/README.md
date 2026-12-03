@@ -1,6 +1,6 @@
 # dsh-skynet-prompt
 
-DeepSeek Harness 的提示词选择器：在会话输入框里按场景浏览 69 条带出处的提示词，把中文或英文正文补到光标处。
+DeepSeek Harness 的提示词选择器：在会话输入框里按场景浏览 99 条带出处的提示词，把中文或英文正文补到光标处。
 
 ![icon](assets/prompt.svg)
 
@@ -12,7 +12,7 @@ DeepSeek Harness 的提示词选择器：在会话输入框里按场景浏览 69
 2. Discover → **Add index source**，填入：
 
    ```text
-   https://raw.githubusercontent.com/Skynet-Club/skynet-prompt/main/adapters/dsh-plugin/market/index.json
+   https://raw.githubusercontent.com/Skynet-Club/skynet-prompt/main/adapters/dsh-plugin/market/index.json  插件市场索引（format 1）
    ```
 
 3. 在卡片上点 **Install**，确认框显示的是 `dsh-skynet-prompt` 的 Git 来源。
@@ -47,7 +47,7 @@ dsh plugin --profile desktop add "file:C:/path/to/skynet-prompt/adapters/dsh-plu
 package.json        包清单、bundle patch、客户端注入声明
 cordis.patch.yml    把宿主半边挂进 profile 的 patch
 lib/index.js        宿主半边（空壳，选择器在 Web 客户端）
-lib/client.js       打包好的 Web 客户端（含 69 条提示词数据）
+lib/client.js       打包好的 Web 客户端（含 99 条提示词数据）
 locale/zh.json      展示元数据（中文）
 locale/en.json      展示元数据（英文）
 docs/DETAIL.md      插件详情页
@@ -59,7 +59,7 @@ LICENSE             MIT（代码）
 ## 数据与许可
 
 - 数据是一次构建快照，编译进 `lib/client.js`；`NOTICE` 记录条数、数据 sha256 与逐条许可。
-- 40 条明确许可（MIT 30 / CC0-1.0 10）可全文再分发；29 条按短引用 + 署名收录。
+- 25 条明确许可（MIT 15 / CC0-1.0 10）可全文再分发；74 条按短引用 + 署名收录。
 - 代码 MIT；被引用的提示词版权归各作者。作者要求即删：删掉对应条目重新发版即可。
 
 ## 开发

@@ -1,9 +1,10 @@
 {
   "name": "dsh-skynet-prompt",
-  "version": "0.2.0",
-  "description": "Prompt picker for the DeepSeek Harness Web composer: browse 69 sourced prompts by scene and insert the Chinese or English text at the cursor.",
+  "version": "0.3.0",
+  "description": "Prompt picker for the DeepSeek Harness Web composer: browse 99 sourced prompts by scene and insert the Chinese or English text at the cursor.",
   "icon": "./assets/prompt.svg",
   "license": "MIT",
+  "author": "Skynet-Club",
   "keywords": [
     "dsh-plugin",
     "deepseek-harness",
@@ -51,5 +52,10 @@
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "~4.1.0"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Skynet-Club/skynet-prompt"
+  },
+  "homepage": "https://github.com/Skynet-Club/skynet-prompt#readme"
 }

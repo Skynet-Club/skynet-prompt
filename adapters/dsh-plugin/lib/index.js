@@ -3,5 +3,6 @@
 const name = "dsh-skynet-prompt";
 /** No host-side behavior. */
 function apply() {}
+
 //#endregion
 export { apply, name };
