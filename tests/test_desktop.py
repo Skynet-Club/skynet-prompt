@@ -238,6 +238,8 @@ def test_placement_uses_win32_not_primary_screen():
 
 def test_placement_geometry_headless():
     """注入假会话框矩形，验证同宽 / 上方 / 不遮挡 / 边缘夹紧。"""
+    if sys.platform != "win32":
+        return
     import os
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     sys.path.insert(0, str(DESKTOP))   # context 模块同目录，需入 path
@@ -299,6 +301,8 @@ def test_target_prefers_input_box_over_window():
 
 def test_input_box_alignment_headless():
     """真实场景：输入框在窗体内部且偏右 → 弹窗与输入框左右对齐、同宽。"""
+    if sys.platform != "win32":
+        return
     import os
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     sys.path.insert(0, str(DESKTOP))

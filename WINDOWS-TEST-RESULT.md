@@ -9,7 +9,7 @@ Dependencies: `prompt_toolkit 3.0.53`, `rich 15.0.0`, `PySide6-Essentials 6.12.1
 
 | Check | Command | Result |
 |---|---|---|
-| Unit tests | `python tests\run.py` | **56/56 passed**, exit 0 |
+| Unit tests | `python tests\run.py` | **60/60 passed**, exit 0 |
 | Selftest | `python psup selftest` | ok, 99 prompts, 9 scenes, 75 official |
 | CLI list | `python psup list --limit 3` | passed, Chinese output intact |
 | CLI show | `python psup show fx-outcome-01` | passed, full text/author/source |
@@ -24,6 +24,6 @@ Dependencies: `prompt_toolkit 3.0.53`, `rich 15.0.0`, `PySide6-Essentials 6.12.1
 - `py` launcher is not installed; do not rely on `py -3`.
 - Interactive TUI selector was not exercised over a non-TTY SSH session. Run
   `psup.cmd` in Windows Terminal for that check.
-- WorkBuddy build/install, desktop picker headless Qt tests, and foreground
-  context tests are included in the 56/56 run. opencode/DSH adapter tests are
-  outside this run.
+- WorkBuddy build/install, desktop picker headless Qt tests (including the
+  input-box/multi-monitor placement fix), and foreground context tests are
+  included in the 60/60 run. opencode/DSH adapter tests are outside this run.
