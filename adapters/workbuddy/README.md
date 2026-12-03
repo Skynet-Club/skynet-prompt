@@ -28,8 +28,8 @@ python adapters\workbuddy\build.py --dry-run
 ```
 ~/.workbuddy/skills/skynet-prompt/
 ├── SKILL.md              # 触发规则 + 查询流程 + 返回契约
-├── index.tsv             # 69 条索引（id/场景/标题/作者/证据）
-├── prompts/<id>.md       # 69 条中英正文 + 出处 frontmatter
+├── index.tsv             # 99 条索引（id/场景/标题/作者/证据）
+├── prompts/<id>.md       # 99 条中英正文 + 出处 frontmatter
 ├── scripts/prompt.py     # 确定性查询脚本（仅标准库）
 └── manifest.json         # 版本 / 条数 / sha256 / 构建时间
 ```
