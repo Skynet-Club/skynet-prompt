@@ -225,3 +225,108 @@ def test_readme_documents_workflow():
     readme = (DESKTOP / "README.md").read_text(encoding="utf-8")
     for token in ("Ctrl+Alt+P", "install.py", "pythonw", "Tab", "光标处"):
         assert token in readme, token
+
+
+def test_placement_uses_win32_not_primary_screen():
+    src = (DESKTOP / "picker.py").read_text(encoding="utf-8")
+    assert "GetWindowRect" in src                 # 用 Win32 取会话框真实矩形
+    assert "MonitorFromWindow" in src             # 取会话框所在显示器（支持多屏）
+    assert "GetMonitorInfoW" in src               # 取工作区，避开任务栏
+    assert "MONITOR_DEFAULTTONEAREST" in src
+    assert "primaryScreen()" not in src.split("def _place_near_target(self):")[1].split("def _fallback_center")[0]  # 主路径不用主屏
+
+
+def test_placement_geometry_headless():
+    """注入假会话框矩形，验证同宽 / 上方 / 不遮挡 / 边缘夹紧。"""
+    import os
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    sys.path.insert(0, str(DESKTOP))   # context 模块同目录，需入 path
+    from PySide6 import QtCore, QtWidgets
+    app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+
+    picker_mod = _load("desktop_picker_place", DESKTOP / "picker.py")
+    w = picker_mod.Picker(picker_mod.load_skill_module(), picker_mod.Bridge())
+    W, H = picker_mod.WIN_H, picker_mod.WIN_H  # 高度固定
+
+    # 场景1：屏幕2 上的会话框 (1000,600)-(1800,1000)，上方空间充足
+    target = QtCore.QRect(1000, 600, 800, 400)
+    work = QtCore.QRect(900, 0, 1020, 1040)
+    w._target_rect = lambda: (target, work)
+    w._place_near_target()
+    assert w.width() == 800                       # 与会话框同宽
+    assert w.pos().x() == 1000                    # 左对齐会话框
+    assert w.pos().y() + H <= target.top()        # 完全在会话框上方，不遮挡
+    assert w.pos().y() + H == target.top() - picker_mod.PLACE_GAP
+    assert w.pos().y() >= work.top()              # 未越过屏幕顶
+
+    # 场景2：会话框靠上但下方空间充足 → 退到下方
+    target2 = QtCore.QRect(1000, 10, 700, 400)
+    w._target_rect = lambda: (target2, work)
+    w._place_near_target()
+    assert w.width() == 700
+    assert w.pos().y() >= target2.bottom()        # 在会话框下方，不遮挡
+
+    # 场景3：会话框比屏幕还宽 → 宽度夹到工作区宽、水平不越界
+    target3 = QtCore.QRect(800, 200, 3000, 600)
+    w._target_rect = lambda: (target3, work)
+    w._place_near_target()
+    assert w.width() == work.width()
+    assert w.pos().x() >= work.left()
+    assert w.pos().x() + w.width() <= work.left() + work.width()  # 开区间右边界不越界
+    # 上下都放不下 → 贴会话框顶部，不遮挡底部输入框
+    assert w.pos().y() == target3.top()
+
+    # 场景4：取不到目标 → 回退居中，不崩溃
+    w._target_rect = lambda: (None, None)
+    w._place_near_target()                        # 不抛异常即可
+
+    app.processEvents()
+
+
+def test_target_prefers_input_box_over_window():
+    """弹窗目标必须是 UIA 焦点输入框，而不是整个 agent 窗体。"""
+    src = (DESKTOP / "picker.py").read_text(encoding="utf-8")
+    ctx = (DESKTOP / "context.py").read_text(encoding="utf-8")
+    assert "focused_input_rect" in ctx              # context 提供输入框矩形
+    assert "CurrentBoundingRectangle" in ctx        # 用 UIA 控件矩形，不是窗口矩形
+    assert "50004" in ctx                           # Edit 控件类型
+    assert "context_input_rect" in src              # picker 引用输入框矩形
+    body = src.split("def _target_rect(self):")[1].split("def _place_near_target")[0]
+    assert "context_input_rect()" in body           # 优先取输入框
+    assert "GetWindowRect" in body                  # 回退到窗口矩形
+    assert body.index("context_input_rect()") < body.index("GetWindowRect")  # 输入框优先
+
+
+def test_input_box_alignment_headless():
+    """真实场景：输入框在窗体内部且偏右 → 弹窗与输入框左右对齐、同宽。"""
+    import os
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    sys.path.insert(0, str(DESKTOP))
+    from PySide6 import QtCore, QtWidgets
+    app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+
+    picker_mod = _load("desktop_picker_input", DESKTOP / "picker.py")
+    w = picker_mod.Picker(picker_mod.load_skill_module(), picker_mod.Bridge())
+
+    # 真实测得：agent 窗体 (259,65)-(1699,965) 宽1440；输入框 (744,810)-(1484,874) 宽740
+    window_rect = QtCore.QRect(259, 65, 1440, 900)
+    input_rect = QtCore.QRect(744, 810, 740, 64)
+    work = QtCore.QRect(0, 0, 1828, 1040)
+
+    captured = {"input_called": False}
+
+    def fake_target():
+        # 模拟真实 _target_rect：优先输入框，且输入框在窗体内部
+        captured["input_called"] = True
+        return input_rect, work
+
+    w._target_rect = fake_target
+    w._place_near_target()
+
+    assert captured["input_called"]
+    assert w.width() == input_rect.width(), "弹窗宽度应等于输入框宽度，不是窗体宽度"
+    assert w.width() != window_rect.width(), "不应与 agent 窗体同宽"
+    assert w.pos().x() == input_rect.left(), "弹窗左边缘应与输入框左对齐"
+    assert w.pos().x() + w.width() == input_rect.left() + input_rect.width(), "弹窗右边缘应与输入框右对齐"
+    assert w.pos().y() + w.height() <= input_rect.top(), "弹窗应在输入框正上方，不遮挡"
+    app.processEvents()

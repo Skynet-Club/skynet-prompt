@@ -146,6 +146,34 @@ def focus_snapshot() -> dict:
         return {}
 
 
+# UIA ControlTypeId：可输入控件。WorkBuddy/豆包等 Electron 输入框是 Edit(50004)。
+_INPUT_CONTROL_TYPES = {50004, 50030}   # Edit, Document(contenteditable)
+
+
+def focused_input_rect() -> tuple[int, int, int, int] | None:
+    """返回当前焦点【输入框】的屏幕矩形 (l, t, r, b)，拿不到返回 None。
+
+    与 GetWindowRect(整个 agent 窗体) 区分：弹窗要跟会话输入框左右对齐，
+    而不是跟整个应用窗体同宽（窗体含左侧会话列表，宽度远大于输入框）。
+
+    仅接受可输入控件，避免焦点落在按钮/列表项时误用其矩形。
+    """
+    uia = _get_uia()
+    if not uia:
+        return None
+    try:
+        el = uia.GetFocusedElement()
+        if not el or el.CurrentControlType not in _INPUT_CONTROL_TYPES:
+            return None
+        br = el.CurrentBoundingRectangle
+        l, t, r, b = br.left, br.top, br.right, br.bottom
+        if r - l < 80 or b - t < 16:      # 明显不是可用的输入框尺寸
+            return None
+        return l, t, r, b
+    except Exception:
+        return None
+
+
 # ---------------------------------------------------------------- 判断主逻辑
 def _has(text: str, keywords) -> bool:
     t = text.lower()

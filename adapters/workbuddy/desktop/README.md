@@ -82,6 +82,15 @@ python adapters/workbuddy/desktop/install.py --uninstall
 - **语言**：`Tab` 在中/英文正文间切换，详情栏和插入内容同步变化。
 - **移动窗口**：拖动标题栏。
 
+## 多屏定位（跟随会话输入框）
+
+弹窗不再固定在主屏中央，而是跟随触发它的**会话输入框**，与输入框左右对齐：
+
+- **取真实几何**：优先用 UIA 焦点输入框的 `CurrentBoundingRectangle`（`Edit`/`Document` 控件），拿不到才回退到 Win32 `GetWindowRect`（整个窗体）。显示器/工作区仍用 `MonitorFromWindow` + `GetMonitorInfoW`（RDP 下 Qt 可能只枚举到主屏，故不用 `primaryScreen()`）。
+- **对齐输入框，而非整个窗体**：agent 窗体常含左侧会话列表，宽度远大于输入框；弹窗宽度 = **输入框宽度**（夹在 `[700px, 工作区宽]` 之间），左右边缘与输入框精确对齐。实测 WorkBuddy：窗体 1440px / x=259，输入框 740px / x=744，弹窗即 740px / x=744。
+- **不遮挡**：优先放在输入框正上方（留 8px 间距）；上方不够则退到下方；上下都不够时贴输入框顶部，宁可盖住历史消息区也不遮挡底部输入框。
+- **始终在输入框所在屏幕**：即使会话框在屏幕 2、主屏是屏幕 1，弹窗也跟着到屏幕 2，不会跑到主屏。
+
 ## 数据
 
 `picker.py` 通过 importlib 动态加载 `~/.workbuddy/skills/skynet-prompt/scripts/prompt.py`，复用 `load_index()` / `load_entry()`。不复制数据、不联网。

@@ -27,6 +27,7 @@ from pathlib import Path
 
 import keyboard
 from context import should_trigger as context_should_trigger
+from context import focused_input_rect as context_input_rect
 
 from PySide6 import QtCore, QtGui, QtWidgets
 from PySide6.QtCore import Qt, QTimer, QObject, Signal, QPoint, QRect, QRectF, QSize
@@ -68,6 +69,22 @@ BAR_H, FOOT_H = 36, 30
 COL_HEADER_H = 26
 ROW_H = 34
 FIXED_SCENE_W, FIXED_ITEM_W = 164, 279   # 固定列宽，剩余给正文栏
+MIN_POPUP_W = 700                        # 前两列固定 443 + 正文最小宽度，再窄布局会挤坏
+PLACE_GAP = 8                            # 弹窗与会话框边缘的间距
+
+# Win32 多屏定位：RDP 下 Qt 可能只枚举到主屏，改用 Win32 拿会话框真实矩形与所在显示器
+class _RECT(ctypes.Structure):
+    _fields_ = [("left", wintypes.LONG), ("top", wintypes.LONG),
+                ("right", wintypes.LONG), ("bottom", wintypes.LONG)]
+
+
+class _MONITORINFO(ctypes.Structure):
+    _fields_ = [("cbSize", wintypes.DWORD), ("rcMonitor", _RECT),
+                ("rcWork", _RECT), ("dwFlags", wintypes.DWORD)]
+
+
+GA_ROOT = 2
+MONITOR_DEFAULTTONEAREST = 2
 
 FONT_UI = "Microsoft YaHei UI"
 FONT_MONO = "Consolas"
@@ -250,7 +267,10 @@ class Picker(QWidget):
         # 切到其他应用时随会话一起被覆盖。
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.Tool)
         self.setAttribute(Qt.WA_TranslucentBackground, True)
-        self.setFixedSize(WIN_W, WIN_H)
+        # 宽度随目标会话框变化（下方 _place_near_target 会 resize），高度保持固定
+        self.setFixedHeight(WIN_H)
+        self.setMinimumWidth(MIN_POPUP_W)
+        self.resize(WIN_W, WIN_H)
         self.setWindowTitle(APP_NAME)
         self.setWindowIcon(make_icon())   # 任务管理器 / 任务栏显示此图标
 
@@ -264,21 +284,8 @@ class Picker(QWidget):
         )
         # 静态阴影：QGraphicsDropShadowEffect 会强制软件合成，实测让弹出从
         # 3.5ms 涨到 8ms（峰值 22ms）。这里只画一次到 pixmap，弹出时零开销。
-        self._shadow = QPixmap(WIN_W, WIN_H)
-        self._shadow.fill(Qt.transparent)
-        sp = QPainter(self._shadow)
-        sp.setRenderHint(QPainter.Antialiasing, True)
-        sp.setPen(Qt.NoPen)
-        for i in range(8, 0, -1):
-            spread = i * 1.6
-            alpha = int(30 * (9 - i) / 8)
-            sp.setBrush(QColor(0, 0, 0, alpha))
-            sp.drawRoundedRect(
-                QRectF(SHADOW_MARGIN - spread, SHADOW_MARGIN - spread + 3,
-                       SHELL_W + spread * 2, SHELL_H + spread * 2),
-                12 + spread, 12 + spread,
-            )
-        sp.end()
+        # 宽度变化时由 _rebuild_shell 重绘，仍保持"每次弹出不重绘"。
+        self._shadow = self._make_shadow(WIN_W)
         self.shell = shell
 
         outer = QVBoxLayout(shell)
@@ -450,7 +457,108 @@ class Picker(QWidget):
         self._update_foot()
 
     # ---- window control ----
-    def center(self):
+    def _make_shadow(self, width: int) -> QPixmap:
+        """按给定宽度渲染静态阴影（含透明边距）。"""
+        pix = QPixmap(width, WIN_H)
+        pix.fill(Qt.transparent)
+        sp = QPainter(pix)
+        sp.setRenderHint(QPainter.Antialiasing, True)
+        sp.setPen(Qt.NoPen)
+        shell_w = width - SHADOW_MARGIN * 2
+        for i in range(8, 0, -1):
+            spread = i * 1.6
+            alpha = int(30 * (9 - i) / 8)
+            sp.setBrush(QColor(0, 0, 0, alpha))
+            sp.drawRoundedRect(
+                QRectF(SHADOW_MARGIN - spread, SHADOW_MARGIN - spread + 3,
+                       shell_w + spread * 2, SHELL_H + spread * 2),
+                12 + spread, 12 + spread,
+            )
+        sp.end()
+        return pix
+
+    def _rebuild_shell(self, width: int):
+        """窗口宽度变化时，同步外壳几何与阴影。前两列固定宽不变，正文栏吃掉剩余。"""
+        shell_w = width - SHADOW_MARGIN * 2
+        self.shell.setGeometry(SHADOW_MARGIN, SHADOW_MARGIN, shell_w, SHELL_H)
+        self._shadow = self._make_shadow(width)
+
+    def _target_rect(self):
+        """返回 (会话输入框 QRect, 所在屏幕工作区 QRect)，失败返回 (None, None)。
+
+        优先用 UIA 焦点【输入框】矩形：弹窗要与会话输入框左右对齐、同宽，
+        而不是跟整个 agent 窗体同宽（窗体含左侧会话列表，宽得多）。
+        取不到输入框时回退到前台窗口矩形，保证不崩溃。
+
+        显示器/工作区用 Win32 按窗口句柄取：RDP 下 Qt 可能只枚举到主屏。
+        """
+        if not self.target_hwnd:
+            return None, None
+        try:
+            u = ctypes.windll.user32
+            mi = _MONITORINFO()
+            mi.cbSize = ctypes.sizeof(_MONITORINFO)
+            mon = u.MonitorFromWindow(self.target_hwnd, MONITOR_DEFAULTTONEAREST)
+            if not u.GetMonitorInfoW(mon, ctypes.byref(mi)):
+                return None, None
+            w = mi.rcWork
+            work = QRect(w.left, w.top, w.right - w.left, w.bottom - w.top)
+
+            # 1) 首选：UIA 焦点输入框（真正的会话框），与它左右对齐
+            try:
+                box = context_input_rect()
+            except Exception:
+                box = None
+            if box:
+                l, t, r, b = box
+                rect = QRect(l, t, r - l, b - t)
+                if not rect.isEmpty() and rect.intersects(work):
+                    return rect, work
+
+            # 2) 回退：整个前台窗口矩形
+            r = _RECT()
+            if not u.GetWindowRect(self.target_hwnd, ctypes.byref(r)):
+                return None, None
+            return (
+                QRect(r.left, r.top, r.right - r.left, r.bottom - r.top),
+                work,
+            )
+        except Exception:
+            return None, None
+
+    def _place_near_target(self):
+        """弹窗与目标会话框同宽、贴在其正上方（不遮挡）；空间不足时退到下方。
+
+        取不到目标窗口时回退到"当前屏幕居中"，行为与旧版一致。
+        """
+        rect, work = self._target_rect()
+        if rect is None or work is None or rect.isEmpty() or work.isEmpty():
+            self._fallback_center()
+            return
+
+        # 宽度 = 会话框宽度，夹在 [最小可读宽度, 工作区宽度] 之间
+        width = max(MIN_POPUP_W, min(rect.width(), work.width()))
+        if width != self.width():
+            self.resize(width, WIN_H)
+            self._rebuild_shell(width)
+
+        # 水平：与会话框左对齐；若会话框比屏幕宽（跨屏），夹回工作区
+        x = rect.left()
+        x = max(work.left(), min(x, work.left() + work.width() - width))
+
+        # 垂直：优先放在会话框正上方，留 PLACE_GAP 间距（完全不遮挡）
+        y = rect.top() - WIN_H - PLACE_GAP
+        if y < work.top():                       # 上方空间不够 → 尝试会话框下方
+            y = rect.bottom() + PLACE_GAP
+        if y + WIN_H > work.top() + work.height():
+            # 上下都放不下（会话框几乎占满屏幕）：贴会话框顶部，
+            # 宁可盖住历史消息区，也不遮挡底部输入框（用户正在打字的位置）。
+            y = rect.top()
+        y = max(work.top(), min(y, work.top() + work.height() - WIN_H))
+
+        self.move(x, y)
+
+    def _fallback_center(self):
         screen = QApplication.primaryScreen().geometry()
         self.move((screen.width() - self.width()) // 2, (screen.height() - self.height()) // 3)
 
@@ -469,7 +577,7 @@ class Picker(QWidget):
         else:
             self.scene_key = ""
             self._render_items()
-        self.center()
+        self._place_near_target()
         self.show()
         self.raise_()
         self.activateWindow()
