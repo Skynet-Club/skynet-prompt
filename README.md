@@ -1,11 +1,19 @@
 # skynet-prompt
 
-给 AI Agent 会话框补一条提示词：本地、只读、带出处。
+<img src="assets/icon.png" width="72" alt="Skynet Prompt">
+
+给 AI Agent 会话框补一条提示词：本地、只读、带出处。当前版本 **0.4.0**。
 
 - 99 条提示词，9 个场景：加目标 / 加深度 / 加广度 / 加约束 / 加证据 / 加检验 / 加读者 / 加执行 / 加时间；每条都有 `zh` + `en`，选择器里 `Tab` 切换整个窗体；75 条逐字可核，17 条他人整理，7 条未核实。
 - 内容来自 Karpathy、Felix Rieseberg、Daniel Miessler / Fabric contributors、云中江树 / LangGPT、DAIR.AI / Elvis Saravia 和 prompts.chat 的 CC0 贡献者。
 - 官方包只发 75 条 `verbatim`；库里 99 条全部保留。选择器只显示正文和作者/来源，证据留在 `psup audit` / `psup show`。
 - 一份 `data/prompts.json`，一个 sha256；没有 Registry、团队、审批、签名、同步、评测。
+
+## 界面
+
+![Skynet Prompt 桌面选择器](assets/screenshot.png)
+
+桌面选择器跟随会话输入框定位，支持多屏 / RDP；`；；` 或 `Ctrl+Alt+P` 唤起，`Tab` 切换中英文，`Enter` 把正文补到光标处。
 
 ## 安装
 
