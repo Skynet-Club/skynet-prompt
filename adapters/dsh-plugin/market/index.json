@@ -52,7 +52,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/Skynet-Club/skynet-prompt",
-            "commit": "ed69eb9c212b83832c22902abf03c7e11c81e4e8",
+            "commit": "5b54aef6efceb1309e830d0680187ae9bfefac88",
             "path": "adapters/dsh-plugin"
           },
           "engines": {
