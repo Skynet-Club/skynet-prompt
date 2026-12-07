@@ -2,7 +2,7 @@
 
 <img src="assets/icon.png" width="72" alt="Skynet Prompt">
 
-给 AI Agent 会话框补一条提示词：本地、只读、带出处。当前版本 **0.4.0**。
+给 AI Agent 会话框补一条提示词：本地、只读、带出处。当前版本 **0.5.0**。
 
 - 99 条提示词，9 个场景：加目标 / 加深度 / 加广度 / 加约束 / 加证据 / 加检验 / 加读者 / 加执行 / 加时间；每条都有 `zh` + `en`，选择器里 `Tab` 切换整个窗体；75 条逐字可核，17 条他人整理，7 条未核实。
 - 内容来自 Karpathy、Felix Rieseberg、Daniel Miessler / Fabric contributors、云中江树 / LangGPT、DAIR.AI / Elvis Saravia 和 prompts.chat 的 CC0 贡献者。
@@ -14,6 +14,14 @@
 ![Skynet Prompt 桌面选择器](assets/screenshot.png)
 
 桌面选择器跟随会话输入框定位，支持多屏 / RDP；`；；` 或 `Ctrl+Alt+P` 唤起，`Tab` 切换中英文，`Enter` 把正文补到光标处。
+
+## Windows 免安装版（EXE）
+
+[下载最新 Windows EXE](https://github.com/Skynet-Club/skynet-prompt/releases/latest)（`Skynet-Prompt-v*.exe`，约 22 MB）。
+
+双击运行，托盘常驻；按 `Ctrl+Alt+P` 或输入 `；；` 唤起选择器。EXE 已内嵌 99 条提示词，不依赖 Python / WorkBuddy / Skill 安装。
+
+> 未做代码签名，首次运行 Windows SmartScreen 可能提示；点「更多信息 → 仍要运行」。
 
 ## 安装
 

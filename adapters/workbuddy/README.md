@@ -53,10 +53,28 @@ python adapters\workbuddy\build.py --dry-run
 - sha256 只在 `doctor` 时报告，不写进正文回复。
 - 不复制 `data/prompts.json` 到别处；Skill 内的 prompt 文件由本脚本从唯一数据源生成。
 
+## 发布到 WorkBuddy 技能市场
+
+```bat
+python adapters\workbuddy\market.py            :: 生成 dist\workbuddy\skynet-prompt-0.0.1.zip
+python adapters\workbuddy\market.py --check    :: 只校验不写
+```
+
+市场包与本地安装版的区别：`version` 是插件包版本（`0.0.1`，三段式，平台校验要求），
+与 SKILL.md 正文里的数据版本（`{{version}}`，如 `2026-12-03`）是两个概念。
+ZIP 根目录第一层直接是 `SKILL.md`，无多余外层目录。
+
+market.py 自动补齐市场要求的 5 个 frontmatter 字段：`version`、`display_name`、
+`display_name_en`、`description_zh`、`description_en`，并校验数据一致性（99 条 /
+index / prompts / manifest）、敏感信息扫描、ZIP 结构。
+
+上传前还需在 WorkBuddy 开放平台完成开发者入驻与身份认证；首个技能只能免费发布。
+
 ## 测试
 
 ```bat
 python scripts\test.py
 ```
 
-测试模块 `tests/test_workbuddy.py` 覆盖构建、安装、frontmatter、查询脚本和选择器。
+测试模块 `tests/test_workbuddy.py`、`tests/test_market.py` 覆盖构建、安装、frontmatter、
+市场包结构 / 字段 / 数据一致性 / 无敏感信息、查询脚本和选择器。

@@ -4,19 +4,22 @@
 The publishable artifact is ``adapters/dsh-plugin``. This script generates the
 two files that must never drift from ``data/prompts.json``:
 
-- ``adapters/dsh-plugin/NOTICE``   per-entry attribution, license and counts
-- ``dist/market/index.json``       a format-1 plugin market index entry
+- ``adapters/dsh-plugin/NOTICE``        per-entry attribution, license, counts
+- ``adapters/dsh-plugin/market/index.json`` a format-1 plugin market index
 
-and validates the package before ``npm publish`` or a Git release.
+and validates the package before a Git release (the default source) or an
+``npm publish`` (``--source npm``).
 
 Usage::
 
     python scripts/build_market.py                 # regenerate NOTICE + index
     python scripts/build_market.py --check         # validate only, no writes
-    python scripts/build_market.py --repository https://github.com/me/skynet-prompt
+    python scripts/build_market.py --source npm    # index entry installs from npm
+    python scripts/build_market.py --commit <sha>  # pin a commit other than HEAD
 
-The index entry is a fragment with one plugin. Merge its ``plugins[0]`` into the
-index you publish, or serve this file as a one-entry index.
+The Git source defaults to ``git rev-parse HEAD``; because the index records the
+commit that contains the package, generate it on the content commit and commit
+``market/index.json`` afterwards.
 """
 
 from __future__ import annotations
@@ -26,6 +29,7 @@ import base64
 import hashlib
 import json
 import re
+import subprocess
 import sys
 import time
 from collections import Counter
@@ -34,7 +38,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_PACKAGE = ROOT / "adapters" / "dsh-plugin"
 DEFAULT_DATA = ROOT / "data"
-DEFAULT_OUT = ROOT / "dist" / "market"
+DEFAULT_OUT = ROOT / "adapters" / "dsh-plugin" / "market"
+DEFAULT_REPO_PATH = "adapters/dsh-plugin"
 ICON_MAX_BYTES = 256 * 1024
 SEMVER = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$")
 
@@ -126,12 +131,34 @@ def _icon_data_url(path: Path) -> str:
     return f"data:{mime};base64,{base64.b64encode(raw).decode()}"
 
 
+def _git_head(cwd: Path) -> str | None:
+    try:
+        done = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=cwd, capture_output=True, text=True, check=True,
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    sha = done.stdout.strip()
+    return sha if re.fullmatch(r"[0-9a-f]{40}", sha) else None
+
+
 def build_index(package: dict, meta: dict, items: list[dict], icon_path: Path,
-                published_at: int, repository: str | None, homepage: str | None) -> dict:
+                published_at: int, repository: str | None, homepage: str | None,
+                source_type: str = "git", commit: str | None = None,
+                repo_path: str = DEFAULT_REPO_PATH) -> dict:
     title_zh = "提示词选择器"
     title_en = "Prompt picker"
     desc_zh = f"按场景浏览 {len(items)} 条带出处的提示词，把中文或英文正文补到光标处。"
     desc_en = f"Browse {len(items)} sourced prompts by scene and insert the Chinese or English text at the cursor."
+    if source_type == "git":
+        if not repository:
+            raise SystemExit("--source git needs --repository (the repository web URL)")
+        if not commit:
+            raise SystemExit("--source git needs --commit or a git checkout to read HEAD")
+        source = {"type": "git", "url": repository, "commit": commit, "path": repo_path}
+    else:
+        source = {"type": "npm"}
+
     plugin: dict = {
         "name": package["name"],
         "title": {"en": title_en, "zh": title_zh},
@@ -147,7 +174,7 @@ def build_index(package: dict, meta: dict, items: list[dict], icon_path: Path,
         "versions": [{
             "version": package["version"],
             "publishTimestamp": published_at,
-            "source": {"type": "npm"},
+            "source": source,
             "engines": {"dsh": (package.get("engines") or {}).get("dsh", "")},
         }],
     }
@@ -253,6 +280,31 @@ def validate(package_dir: Path, package: dict, items: list[dict],
         warnings.append("package.json: repository missing; publish still works")
     if not package.get("author"):
         warnings.append("package.json: author missing; index shows the default credit")
+
+    index_path = package_dir / "market" / "index.json"
+    if not index_path.is_file():
+        warnings.append("market/index.json missing; DSH cannot browse this package from an index")
+    else:
+        try:
+            index = json.loads(index_path.read_text(encoding="utf-8"))
+            entry = (index.get("plugins") or [{}])[0]
+            source = ((entry.get("versions") or [{}])[0].get("source") or {})
+            if entry.get("name") != package.get("name"):
+                problems.append("market/index.json: plugin name does not match package.json")
+            listed = ((entry.get("versions") or [{}])[0].get("version"))
+            if listed != package.get("version"):
+                warnings.append(
+                    f"market/index.json lists {listed}, package.json is {package.get('version')}"
+                )
+            if source.get("type") == "git":
+                if not re.fullmatch(r"[0-9a-f]{40}", str(source.get("commit") or "")):
+                    problems.append("market/index.json: git source commit is not a 40-hex sha")
+                if not re.fullmatch(r"[\w.@+-]+(?:/[\w.@+-]+)*", str(source.get("path") or "")):
+                    problems.append("market/index.json: git source path must be a relative directory")
+                if not str(source.get("url") or "").startswith("https://"):
+                    problems.append("market/index.json: git source url must be https")
+        except json.JSONDecodeError as exc:
+            problems.append(f"market/index.json is not JSON: {exc}")
     return problems, warnings
 
 
@@ -264,6 +316,12 @@ def main() -> int:
     parser.add_argument("--repository", default=None, help="repository web URL, e.g. https://github.com/me/skynet-prompt")
     parser.add_argument("--homepage", default=None)
     parser.add_argument("--author", default=None)
+    parser.add_argument("--source", choices=("git", "npm"), default="git",
+                        help="how users install the listed version; default git")
+    parser.add_argument("--commit", default=None,
+                        help="40-hex commit for a git source; defaults to git HEAD")
+    parser.add_argument("--path", default=DEFAULT_REPO_PATH,
+                        help="package directory inside the repository (relative)")
     parser.add_argument("--published-at", type=int, default=None, help="Unix seconds; defaults to now")
     parser.add_argument("--check", action="store_true", help="validate only; write nothing")
     parser.add_argument("--json", action="store_true", help="print only the JSON result")
@@ -301,9 +359,23 @@ def main() -> int:
         notice = render_notice(items, meta, package, data_sha)
         notices_path.write_text(notice, encoding="utf-8", newline="\n")
 
+        repository = args.repository
+        if repository is None:
+            declared = package.get("repository")
+            if isinstance(declared, dict):
+                repository = declared.get("url")
+            elif isinstance(declared, str):
+                repository = declared
+        commit = args.commit
+        if args.source == "git" and commit is None:
+            commit = _git_head(ROOT)
+        if args.source == "git" and commit is None:
+            raise SystemExit("--source git: pass --commit <sha> or run inside the git checkout")
+
         index = build_index(
             package, meta, items, args.package / (package.get("icon") or "assets/prompt.svg"),
-            args.published_at or int(time.time()), args.repository, args.homepage,
+            args.published_at or int(time.time()), repository, args.homepage,
+            source_type=args.source, commit=commit, repo_path=args.path,
         )
         args.out.mkdir(parents=True, exist_ok=True)
         (args.out / "index.json").write_text(
@@ -321,6 +393,8 @@ def main() -> int:
         "data_sha256": data_sha,
         "notice_bytes": len(notice.encode()) if notice else 0,
         "index": None if args.check else str(args.out / "index.json"),
+        "source": None if args.check else args.source,
+        "commit": None if args.check else commit,
         "problems": problems,
         "warnings": warnings,
     }

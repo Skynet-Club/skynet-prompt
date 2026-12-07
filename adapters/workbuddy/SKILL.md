@@ -1,6 +1,11 @@
 ---
 name: skynet-prompt
+version: 0.0.1
+display_name: Skynet 提示词
+display_name_en: Skynet Prompt
 description: 当用户以 ；； 或 ;; 开头、输入 /p，或明确请求"补一条提示词/加一层提示词/从本地提示词库找一条"时使用本 Skill，从 99 条带出处的本地提示词库按场景、作者、id 或关键词查找，并原样返回中英正文。此 Skill 应在用户为 AI Agent 会话补充提示词时使用。
+description_zh: 为 AI Agent 会话补一条带出处的提示词。从本地 99 条双语提示词库按场景、作者、ID 或关键词查找，原样返回中英正文，不改写、不截断。输入 ；； 或 /p 即可调用。
+description_en: Add a sourced prompt to any AI Agent chat. Search a local library of 99 bilingual prompts by scene, author, ID or keyword and return the verbatim Chinese/English text. Trigger with ;; or /p.
 agent_created: true
 ---
 

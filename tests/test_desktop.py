@@ -203,8 +203,9 @@ def test_global_i18n_switches_all_chrome():
 
 def test_focus_and_owner_scope():
     src = (DESKTOP / "picker.py").read_text(encoding="utf-8")
-    assert "Qt.WindowStaysOnTopHint" not in src       # 不再全局置顶
-    assert "Qt.FramelessWindowHint | Qt.Tool" in src  # 仅无边框工具窗
+    picker = src.split("class Picker(QWidget):", 1)[1].split("class StartupToast", 1)[0]
+    assert "Qt.WindowStaysOnTopHint" not in picker    # 选择器本身不再全局置顶
+    assert "Qt.FramelessWindowHint | Qt.Tool" in picker  # 仅无边框工具窗
     assert "SetForegroundWindow(hwnd)" in src         # 弹出即抢真实键盘焦点
     assert "BringWindowToTop(hwnd)" in src
     assert "GWLP_HWNDPARENT = -8" in src              # 会话窗口设为 owner
@@ -334,3 +335,33 @@ def test_input_box_alignment_headless():
     assert w.pos().x() + w.width() == input_rect.left() + input_rect.width(), "弹窗右边缘应与输入框右对齐"
     assert w.pos().y() + w.height() <= input_rect.top(), "弹窗应在输入框正上方，不遮挡"
     app.processEvents()
+
+
+def test_watchdog_pid_detection_and_launch():
+    """watchdog 应检测 PID 存活、用 tasklist（非 OpenProcess，避免 RDP 误判）。"""
+    import os
+    sys.path.insert(0, str(DESKTOP))
+    wd = _load("desktop_watchdog", DESKTOP / "watchdog.py")
+
+    # 当前 python.exe 进程不应被误判为 pythonw 存活
+    assert wd._pid_alive(os.getpid()) is False
+    assert wd._pid_alive(0) is False                     # 非法 PID
+    assert wd._pid_alive(99999999) is False              # 不存在的 PID
+    src = (DESKTOP / "watchdog.py").read_text(encoding="utf-8")
+    assert '"tasklist"' in src               # 用 tasklist 做存活判断
+    alive_body = src.split("def _pid_alive")[1].split("def read_pid")[0]
+    assert "subprocess.run" in alive_body    # 实际调用系统命令，不是 ctypes OpenProcess
+    assert "k32.OpenProcess" not in alive_body
+    assert "def ensure_running" in src
+    assert "def install" in src and "schtasks" in src
+    assert "def uninstall" in src
+    assert "TASK_NAME" in src
+
+
+def test_picker_writes_pid_file():
+    src = (DESKTOP / "picker.py").read_text(encoding="utf-8")
+    assert "def write_pid" in src
+    assert "def clear_pid" in src
+    assert "PID_FILE.write_text" in src
+    assert "app.aboutToQuit.connect(cleanup)" in src
+    assert "clear_pid()" in src

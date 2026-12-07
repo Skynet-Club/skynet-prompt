@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import ctypes
 import importlib.util
+import os
 import sys
 import threading
 import time
@@ -31,7 +32,8 @@ from context import focused_input_rect as context_input_rect
 
 from PySide6 import QtCore, QtGui, QtWidgets
 from PySide6.QtCore import Qt, QTimer, QObject, Signal, QPoint, QRect, QRectF, QSize
-from PySide6.QtGui import QColor, QFont, QPainter, QIcon, QPixmap
+from PySide6.QtGui import QColor, QFont, QPainter, QPen, QIcon, QPixmap
+from PySide6.QtCore import QPropertyAnimation
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import (
     QApplication, QWidget, QFrame, QVBoxLayout, QHBoxLayout,
@@ -42,9 +44,21 @@ from PySide6.QtWidgets import (
 APP_NAME = "Skynet-Prompt"
 HOTKEY = "ctrl+alt+p"
 TRIGGER = "；； "
-ICON_SVG = Path(__file__).resolve().parent / "prompt.svg"   # 原始项目 SVG（dsh-plugin/assets）
+
+# PyInstaller 打包后资源在 _MEIPASS 临时目录；源码运行时用脚本所在目录
+BUNDLE_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+ICON_SVG = BUNDLE_DIR / "prompt.svg"             # 原始项目 SVG（dsh-plugin/assets）
+ICON_ICO = BUNDLE_DIR / "prompt.ico"              # EXE / 托盘图标（Windows 托盘对 ICO 支持最好）
 SKILL_ROOT = Path.home() / ".workbuddy" / "skynet-prompt"
 SKILL_ROOT_ALT = Path.home() / ".workbuddy" / "skills" / "skynet-prompt"
+BUNDLED_SKILL = BUNDLE_DIR / "skynet-prompt"      # EXE 内嵌的 Skill 数据副本
+# watchdog 用 PID 文件判断进程存活；强杀会留残文件，但进程已死照样能识别并拉起
+RUN_DIR = Path.home() / ".skynet-prompt"
+PID_FILE = RUN_DIR / "picker.pid"
+# 单实例：命名互斥体（Local\ 前缀 = 每会话隔离，兼容 RDP/多用户）；
+# 第二实例写 TIP_SIGNAL 请求首个实例弹提示，自己静默退出，不留第二个托盘图标。
+MUTEX_NAME = r"Local\Skynet-Prompt-SingleInstance"
+TIP_SIGNAL = RUN_DIR / "tip_request.signal"
 
 # ---------------------------------------------------------------- palette
 # 低饱和墨绿深色系 —— 靠明度分层，不靠边框与装饰
@@ -133,12 +147,18 @@ def make_font(px: int, bold: bool = False, mono: bool = False) -> QFont:
 
 # ---------------------------------------------------------------- data layer
 def load_skill_module():
-    root = SKILL_ROOT if (SKILL_ROOT / "scripts" / "prompt.py").exists() else SKILL_ROOT_ALT
-    script = root / "scripts" / "prompt.py"
-    if not script.exists():
+    """加载提示词数据层。优先级：已安装 Skill（与会话内同源）> EXE 内嵌副本。
+
+    源码开发态依赖已安装 Skill；打包为独立 EXE 后用内嵌副本，
+    这样没装 WorkBuddy / 没装 Skill 的机器也能直接用。
+    """
+    candidates = (SKILL_ROOT, SKILL_ROOT_ALT, BUNDLED_SKILL)
+    script = next((r / "scripts" / "prompt.py" for r in candidates
+                   if (r / "scripts" / "prompt.py").exists()), None)
+    if script is None:
         raise RuntimeError(
-            f"找不到已安装的 skynet-prompt Skill：{script}\n"
-            "请先运行 python adapters/workbuddy/build.py 安装。"
+            "找不到 skynet-prompt 数据层（scripts/prompt.py）。\n"
+            "源码运行请先执行 python adapters/workbuddy/build.py 安装。"
         )
     spec = importlib.util.spec_from_file_location("skp_prompt", script)
     mod = importlib.util.module_from_spec(spec)
@@ -842,6 +862,114 @@ class Picker(QWidget):
 
 
 # ---------------------------------------------------------------- tray + app
+class StartupToast(QWidget):
+    """启动提示卡片：不依赖 Windows 通知设置，必定可见。
+
+    Windows 下 QSystemTrayIcon.showMessage 走传统 balloon，受「专注助手 /
+    ToastEnabled=0 / 远程会话」等影响经常被系统吞掉。这里自绘一张置顶卡片，
+    显示在托盘上方，淡入 → 停留 → 淡出后自毁，不抢焦点、不进任务栏。
+    """
+    CARD_W, CARD_H = 340, 78
+    MARGIN = 10                       # 透明边距给阴影
+    LIFE_MS = 3200                    # 停留时长
+
+    def __init__(self, icon: QIcon, title: str, subtitle: str):
+        super().__init__()
+        self.setWindowFlags(
+            Qt.FramelessWindowHint | Qt.Tool | Qt.WindowStaysOnTopHint
+        )
+        self.setAttribute(Qt.WA_TranslucentBackground, True)
+        self.setAttribute(Qt.WA_ShowWithoutActivating, True)
+        self.setFixedSize(self.CARD_W + self.MARGIN * 2, self.CARD_H + self.MARGIN * 2)
+        self.setWindowTitle(APP_NAME)
+
+        cw, ch = self.CARD_W, self.CARD_H
+        m = self.MARGIN
+
+        # 静态阴影（画一次到 pixmap，避免 QGraphicsDropShadowEffect 的合成开销）
+        self._shadow = QPixmap(self.size())
+        self._shadow.fill(Qt.transparent)
+        sp = QPainter(self._shadow)
+        sp.setRenderHint(QPainter.Antialiasing)
+        for i in range(10, 0, -1):
+            a = int(28 * (1 - i / 11.0))
+            sp.setPen(Qt.NoPen)
+            sp.setBrush(QColor(0, 0, 0, a))
+            sp.drawRoundedRect(
+                m - i, m - i, cw + i * 2, ch + i * 2, 14 + i, 14 + i
+            )
+        sp.end()
+
+        # 卡片内容
+        icon_lbl = QLabel(self)
+        icon_lbl.setGeometry(m + 16, m + 19, 40, 40)
+        icon_lbl.setPixmap(icon.pixmap(40, 40))
+        icon_lbl.setAttribute(Qt.WA_TransparentForMouseEvents, True)
+
+        t = QLabel(title, self)
+        t.setGeometry(m + 68, m + 17, cw - 84, 22)
+        t.setFont(make_font(11, bold=True))
+        t.setStyleSheet(f"color:{MINT};background:transparent;")
+        t.setAttribute(Qt.WA_TransparentForMouseEvents, True)
+
+        s = QLabel(subtitle, self)
+        s.setGeometry(m + 68, m + 40, cw - 84, 20)
+        s.setFont(make_font(9))
+        s.setStyleSheet(f"color:{TEXT_2};background:transparent;")
+        s.setAttribute(Qt.WA_TransparentForMouseEvents, True)
+        self._anim = None
+
+    def paintEvent(self, _event):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        p.drawPixmap(0, 0, self._shadow)
+        m = self.MARGIN
+        p.setPen(Qt.NoPen)
+        p.setBrush(QColor(SURFACE_2))
+        p.drawRoundedRect(m, m, self.CARD_W, self.CARD_H, 12, 12)
+        p.setBrush(Qt.NoBrush)
+        p.setPen(QPen(QColor(BORDER_LT), 1))
+        p.drawRoundedRect(m + 0.5, m + 0.5, self.CARD_W - 1, self.CARD_H - 1, 12, 12)
+        # 左侧柠檬绿竖条点缀
+        p.setPen(Qt.NoPen)
+        p.setBrush(QColor(MINT))
+        p.drawRoundedRect(m, m + 16, 3, self.CARD_H - 32, 1.5, 1.5)
+        p.end()
+
+    def _place(self):
+        """定位到主屏工作区右下角（托盘上方），用 Win32 坐标兼容 RDP 多屏。"""
+        u = ctypes.windll.user32
+        mi = _MONITORINFO()
+        mi.cbSize = ctypes.sizeof(_MONITORINFO)
+        mon = u.MonitorFromWindow(u.GetDesktopWindow(), MONITOR_DEFAULTTONEAREST)
+        if u.GetMonitorInfoW(mon, ctypes.byref(mi)):
+            r = mi.rcWork
+            x = r.right - self.width() - 12
+            y = r.bottom - self.height() - 12
+        else:
+            sw, sh = u.GetSystemMetrics(0), u.GetSystemMetrics(1)
+            x, y = sw - self.width() - 12, sh - self.height() - 12
+        self.move(x, y)
+
+    def popup(self):
+        self._place()
+        self.setWindowOpacity(0.0)
+        self.show()
+        self.raise_()
+        self._fade(0.0, 1.0, 260, self._hold)
+
+    def _fade(self, frm, to, dur, done):
+        self._anim = QPropertyAnimation(self, b"windowOpacity")
+        self._anim.setDuration(dur)
+        self._anim.setStartValue(frm)
+        self._anim.setEndValue(to)
+        self._anim.finished.connect(done)
+        self._anim.start()
+
+    def _hold(self):
+        QTimer.singleShot(self.LIFE_MS, lambda: self._fade(1.0, 0.0, 380, self.close))
+
+
 def make_icon() -> QIcon:
     """用项目原始 SVG（prompt.svg）渲染多尺寸图标。
 
@@ -849,6 +977,10 @@ def make_icon() -> QIcon:
     直接渲染 SVG 而非手绘，保证托盘与任务管理器里的图标同源。
     """
     icon = QIcon()
+    if ICON_ICO.exists():
+        icon.addFile(str(ICON_ICO))
+        if not icon.isNull():
+            return icon
     if ICON_SVG.exists():
         renderer = QSvgRenderer(str(ICON_SVG))
         if renderer.isValid():
@@ -860,7 +992,8 @@ def make_icon() -> QIcon:
                 renderer.render(p)
                 p.end()
                 icon.addPixmap(pix)
-            return icon
+            if not icon.isNull():
+                return icon
     # 兜底：SVG 缺失时手绘一个简约图标
     pix = QPixmap(64, 64)
     pix.fill(Qt.transparent)
@@ -873,7 +1006,136 @@ def make_icon() -> QIcon:
     return QIcon(pix)
 
 
+def write_pid():
+    """写 PID 文件供 watchdog 检测存活。"""
+    try:
+        RUN_DIR.mkdir(parents=True, exist_ok=True)
+        PID_FILE.write_text(str(os.getpid()), encoding="utf-8")
+    except Exception:
+        pass
+
+
+def clear_pid():
+    try:
+        if PID_FILE.exists() and PID_FILE.read_text(encoding="utf-8").strip() == str(os.getpid()):
+            PID_FILE.unlink()
+    except Exception:
+        pass
+
+
+def acquire_single_instance():
+    """获取单实例锁。
+
+    返回 (is_first, mutex_handle)。获取失败时保守当作首个实例，
+    避免互斥体异常导致程序完全无法启动。
+    """
+    k32 = ctypes.windll.kernel32
+    k32.CreateMutexW.argtypes = [wintypes.LPVOID, wintypes.BOOL, wintypes.LPCWSTR]
+    k32.CreateMutexW.restype = wintypes.HANDLE
+    k32.GetLastError.restype = wintypes.DWORD
+    mutex = k32.CreateMutexW(None, False, MUTEX_NAME)
+    if not mutex:
+        return True, None
+    if k32.GetLastError() == 183:  # ERROR_ALREADY_EXISTS
+        k32.CloseHandle(mutex)
+        return False, None
+    return True, mutex   # 句柄保持不关闭，进程退出时系统自动释放
+
+
+def request_tip():
+    """第二实例：写信号文件，请首个实例弹一次 tips。"""
+    try:
+        RUN_DIR.mkdir(parents=True, exist_ok=True)
+        TIP_SIGNAL.write_text(str(time.time_ns()), encoding="utf-8")
+    except Exception:
+        pass
+
+
+def selftest() -> int:
+    """无 GUI 自检：验证数据层与内嵌资源，结果写到文件（供打包后验证用）。"""
+    result = RUN_DIR / "selftest.txt"
+    lines = []
+    try:
+        mod = load_skill_module()
+        rows = mod.load_index()
+        entry = mod.load_entry(rows[0]["id"])
+        lines += [f"OK data: {len(rows)} rows",
+                  f"OK load_entry: {rows[0]['id']} -> {list(entry)[:5]}",
+                  f"icon ico: {ICON_ICO.exists()}  svg: {ICON_SVG.exists()}"]
+    except Exception as exc:
+        import traceback
+        lines += ["FAIL: " + repr(exc), traceback.format_exc()]
+    RUN_DIR.mkdir(parents=True, exist_ok=True)
+    result.write_text("\n".join(lines), encoding="utf-8")
+    return 0 if lines[0].startswith("OK") else 1
+
+
+def traycheck() -> int:
+    """带 GUI 的托盘诊断：真实创建 QApplication + 托盘，把状态写入文件。
+
+    与 selftest 不同，这里必须创建 QApplication（isSystemTrayAvailable 需要它，
+    否则会段错误）。用于验证打包后 qico.dll / 托盘 / 气泡是否真的可用。
+    """
+    result = RUN_DIR / "traycheck.txt"
+    lines: list[str] = []
+
+    def save():
+        RUN_DIR.mkdir(parents=True, exist_ok=True)
+        result.write_text("\n".join(lines), encoding="utf-8")
+
+    try:
+        app = QApplication(sys.argv)
+        app.setQuitOnLastWindowClosed(False)
+        lines.append("QApplication: OK")
+        try:
+            lines.append(f"isSystemTrayAvailable: {QSystemTrayIcon.isSystemTrayAvailable()}")
+        except Exception as exc:
+            lines.append(f"isSystemTrayAvailable ERROR: {exc!r}")
+        icon = make_icon()
+        lines.append(f"icon isNull: {icon.isNull()}")
+        lines.append(f"icon sizes: {[ (s.width(), s.height()) for s in icon.availableSizes() ]}")
+        tray = QSystemTrayIcon(icon, app)
+        tray.setToolTip(f"{APP_NAME} · 托盘诊断")
+        tray.show()
+        lines.append(f"tray visible (immediate): {tray.isVisible()}")
+
+        def finish():
+            lines.append(f"tray visible (after 1.2s loop): {tray.isVisible()}")
+            try:
+                tray.showMessage(
+                    f"{APP_NAME} 已启动",
+                    "托盘诊断气泡 · 能看到即说明托盘正常",
+                    QSystemTrayIcon.Information,
+                    4000,
+                )
+                lines.append("showMessage: called")
+            except Exception as exc:
+                lines.append(f"showMessage ERROR: {exc!r}")
+            save()
+            app.quit()
+
+        QTimer.singleShot(1200, finish)
+        return app.exec()
+    except Exception as exc:
+        import traceback
+        lines.append("FAIL: " + repr(exc))
+        lines.append(traceback.format_exc())
+        save()
+        return 1
+
+
 def main() -> int:
+    if "--selftest" in sys.argv:
+        return selftest()
+    if "--traycheck" in sys.argv:
+        return traycheck()
+    # 单实例 gate：必须最先做。已有实例时只请求它弹 tips，本进程立即退出，
+    # 不建托盘、不注册热键、不写 PID（避免多图标 / 多钩子抢占 / watchdog 误判）。
+    is_first, mutex = acquire_single_instance()
+    if not is_first:
+        request_tip()
+        return 0
+    write_pid()
     app = QApplication(sys.argv)
     app.setQuitOnLastWindowClosed(False)
     try:
@@ -947,9 +1209,53 @@ def main() -> int:
             keyboard.unhook_all()
         except Exception:
             pass
+        try:
+            if mutex:
+                ctypes.windll.kernel32.CloseHandle(mutex)
+        except Exception:
+            pass
+        clear_pid()
 
     app.aboutToQuit.connect(cleanup)
-    tray.showMessage(f"{APP_NAME} 已就绪", f"按 {HOTKEY} 唤起选择器", QSystemTrayIcon.Information, 2500)
+
+    # 启动提示：双保险。
+    # 1) 自绘卡片——不依赖 Windows 通知设置，必定可见（主力）；
+    # 2) Qt 托盘气泡——部分环境能显示，作为补充，失败也无副作用。
+    def show_tip():
+        toast = StartupToast(
+            app_icon,
+            f"{APP_NAME} 已启动",
+            f"托盘常驻 · 按 {HOTKEY.upper()} 或输入 ；； 唤起选择器",
+        )
+        app._startup_toast = toast   # 持有引用，防止被 GC 提前销毁（新 toast 会替换旧的）
+        toast.popup()
+        tray.showMessage(
+            f"{APP_NAME} 已启动",
+            f"托盘常驻 · 按 {HOTKEY} 或输入 ；； 唤起选择器",
+            QSystemTrayIcon.Information,
+            4000,
+        )
+
+    QTimer.singleShot(800, show_tip)
+
+    # 单实例：轮询信号文件。第二实例双击时只写信号后退出，由本实例弹 tips，
+    # 因此托盘始终只有一个图标、只有一个键盘钩子。
+    last_tip = [TIP_SIGNAL.read_text(encoding="utf-8").strip()
+                if TIP_SIGNAL.exists() else ""]
+
+    def watch_tip_request():
+        try:
+            cur = TIP_SIGNAL.read_text(encoding="utf-8").strip() if TIP_SIGNAL.exists() else ""
+        except OSError:
+            return
+        if cur and cur != last_tip[0]:
+            last_tip[0] = cur
+            show_tip()
+
+    tip_watch = QTimer()
+    tip_watch.timeout.connect(watch_tip_request)
+    tip_watch.start(500)
+    app._tip_watch = tip_watch   # 持有引用
     return app.exec()
 
 

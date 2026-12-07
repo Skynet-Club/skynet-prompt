@@ -18,6 +18,7 @@ WorkBuddy 的会话输入框不开放插件 UI 注入接口，无法像 opencode
 
 注意：
 
+- **进程必须常驻**：`；；` 靠一个常驻进程挂全局键盘钩子监听，进程不在就没有监听者、敲 `；；` 不会弹窗。见下方「进程守护」保证它一直活着。
 - **分号被吞掉**：敲 `；；` 时两个分号键被低级键盘钩子拦截、不会上屏，所以正文能干净地插到光标处。若 1.2 秒内只敲了一个分号（不是触发词），该分号会自动补发，正常输入不受影响。
 - **补入的是正文**，按当前语言（Tab 切换）取中文或英文，不是 id 或触发词。
 - **插入到光标处**：不再全选覆盖，光标前后的文字都保留。
@@ -90,6 +91,23 @@ python adapters/workbuddy/desktop/install.py --uninstall
 - **对齐输入框，而非整个窗体**：agent 窗体常含左侧会话列表，宽度远大于输入框；弹窗宽度 = **输入框宽度**（夹在 `[700px, 工作区宽]` 之间），左右边缘与输入框精确对齐。实测 WorkBuddy：窗体 1440px / x=259，输入框 740px / x=744，弹窗即 740px / x=744。
 - **不遮挡**：优先放在输入框正上方（留 8px 间距）；上方不够则退到下方；上下都不够时贴输入框顶部，宁可盖住历史消息区也不遮挡底部输入框。
 - **始终在输入框所在屏幕**：即使会话框在屏幕 2、主屏是屏幕 1，弹窗也跟着到屏幕 2，不会跑到主屏。
+
+## 进程守护（watchdog）
+
+`；；` 依赖常驻进程。Windows 开机自启（启动文件夹的 `Skynet-Prompt.vbs`）只在登录时触发一次；RDP 会话里进程被结束后**本次登录不会自动恢复**，敲 `；；` 就没反应。加一个系统级 watchdog 可彻底解决：
+
+```bat
+:: 注册计划任务（登录时 + 每 1 分钟检查一次，进程不在自动拉起）
+python adapters\workbuddy\desktop\watchdog.py --install
+
+:: 查看状态 / 卸载
+python adapters\workbuddy\desktop\watchdog.py --status
+python adapters\workbuddy\desktop\watchdog.py --uninstall
+```
+
+原理：picker 启动时写 PID 到 `~/.skynet-prompt/picker.pid`；watchdog 用 `tasklist` 按 PID 查存活（RDP 下 `OpenProcess` 会误判，故不用），进程不在就静默拉起。计划任务由 Windows 调度器触发，**不依赖任何 agent、也不受 WorkBuddy 会话生命周期影响**。
+
+> 说明：`--install` 调用 `schtasks` 注册系统计划任务，需要当前环境允许执行 `schtasks.exe`。若被安全策略拦截，手动在「任务计划程序」建一个每 1 分钟运行 `pythonw.exe <路径>\watchdog.py` 的任务即可。
 
 ## 数据
 
