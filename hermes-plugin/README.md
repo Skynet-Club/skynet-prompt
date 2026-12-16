@@ -1,51 +1,68 @@
-# Skynet Prompt
+# Skynet Prompt — Hermes Desktop plugin
 
-A prompt picker for the Hermes Desktop composer. Pick one of 99 sourced prompts
-across 9 scenes and insert it at the caret — no searching, no rewriting, no
-buttons.
+Pick one of 99 sourced prompt-engineering prompts inside the Hermes Desktop
+composer and insert it at the caret. The library draws on Andrej Karpathy,
+Felix Rieseberg, Anthropic, OpenAI, Daniel Miessler / Fabric, 云中江树 / LangGPT,
+DAIR.AI / Elvis Saravia and CC0 contributors from prompts.chat — every entry
+keeps its author and source link.
 
 ![Skynet Prompt picker](assets/screenshot.png)
 
 ## What it does
 
-- **99 prompts, 9 scenes**: Goal, Depth, Breadth, Constraints, Evidence, Check,
-  Reader, Execution, Time. Every prompt carries a Chinese (`zh`) and an English
-  (`en`) text.
-- **Provenance kept**: 75 prompts are verbatim quotes or project text
-  (`本人原文` / `项目原文`), 17 are paraphrases (`他人整理`), 7 are unverified
-  (`未核实`). Only the 75 verbatim entries are author quotes. Sources include
-  Karpathy, Felix Rieseberg, Daniel Miessler / Fabric contributors, 云中江树 /
-  LangGPT, DAIR.AI / Elvis Saravia, and prompts.chat CC0 contributors.
-- **Insert verbatim**: Enter inserts the `zh` text exactly as stored, at the
-  caret, inline. One prompt per action; undo works as usual.
+A 1:1:2 panel opens above the composer: **场景类目 / 提示词列表 / 提示词详情**
+(Categories / Prompts / Detail). 99 entries in 9 scenes: 加目标 Goal, 加深度 Depth,
+加广度 Breadth, 加约束 Constraints, 加证据 Evidence, 加检验 Check, 加读者 Reader,
+加执行 Execution, 加时间 Time.
 
-## Using it
+- Type `；；` or `;;` at the end of the draft, press `Ctrl+Alt+P`, or run
+  **Skynet Prompt: insert a prompt from the library (从提示词库插入一条)** from
+  the command palette.
+- `↑↓` picks a scene; `→` moves into the prompt list; `↑↓` picks a prompt; `←` back to
+  scenes; `Tab` toggles the whole panel between 中文 and English (category list,
+  column heads, prompt list, detail text, footer and meta labels); `Enter`
+  inserts; `Esc` closes and returns focus to the composer.
+- Inserted text is always the `zh` field verbatim, inline at the caret, no blank line.
+  The insertion toast names the scene and the inserted prompt (in the panel's
+  current language). Undo works as usual.
 
-- **Open**: type `;;` or `；；` at the end of the composer text (the trigger is
-  stripped), press `Ctrl+Alt+P`, or run **Skynet Prompt: insert a prompt from
-  the library** from the command palette.
-- **Navigate**: `↑`/`↓` picks a scene, `→` enters the prompt list, `↑`/`↓` picks
-  a row, `←` returns to the scenes, `Enter` inserts, `Esc` closes and returns
-  focus to the composer.
-- **Language**: `Tab` toggles the picker between Chinese and English (list,
-  detail, column heads, footer and meta labels all follow). The inserted text is
-  always the `zh` field.
+## Install
+
+From the Hermes Marketplace / plugin catalog (once listed):
+
+```bash
+hermes plugins install skynet-prompt
+```
+
+Then enable it in Hermes Desktop → Settings → Plugins (a package's desktop half is
+opt-in until you flip its switch).
+
+Local development: copy this directory to `~/.hermes/plugins/skynet-prompt/`
+(`plugin.yaml` + `desktop/plugin.js`). The desktop app hot-reloads saves.
+
+## Data and evidence
+
+Library version `2026-12-03`: 99 prompts, 9 scenes, 75 `verbatim` (quotable as the
+author's own words), 17 `paraphrase` (someone else's organised notes), 7 `unverified`
+(unconfirmed attribution). The panel only shows body + author + source; the
+evidence class and source URL live on each entry (`nature`, `url`) and in the
+upstream `data/prompts.json` in this repository. The all-verbatim official package
+ships the 75 `verbatim` entries; this plugin keeps all 99.
 
 ## Disclosure
 
-- No network calls, no telemetry, no self-updater.
-- No file reads or writes, no credential access, no shell.
-- Uses only the public Desktop plugin SDK: `host.composer.getDraft`,
-  `host.composer.setDraft`, `host.composer.insertText`, `host.composer.focus`,
-  `host.notify`, and the `composer.top`, `keybinds` and `palette` registration
-  areas.
-- A 350 ms `setInterval` reads the composer draft to detect the `;;` / `；；`
-  trigger suffix; it calls `setDraft` only when the draft ends with a trigger.
-- A `keydown` listener is attached to `window` only while the picker is open.
-- No agent tools, hooks, middleware, config schema or environment variables.
+Desktop-only plugin. It **does not** make network requests, read or write files, run
+shell commands, store credentials, send telemetry, or self-update. It uses only the
+Hermes Desktop plugin SDK: `ctx.register` (composer panel, keybind, palette entry),
+`host.composer.getDraft/setDraft/insertText/focus`, `host.notify`, and a 350 ms
+`ctx.setInterval` poll of the composer draft to catch the `；；` / `;;` sentinel.
+The poll calls `setDraft` only when the draft ends with a trigger; a `keydown`
+listener is attached to `window` only while the picker is open. The prompt data is
+inlined in `desktop/plugin.js`; no background process survives the plugin being
+unloaded, and the poll timer only runs while the plugin is enabled. No agent tools,
+hooks, middleware, config schema or environment variables are declared.
 
-## Data
+## License
 
-Prompt data is versioned with the plugin (`data/prompts.json` in the parent
-repository, inlined into `desktop/plugin.js`). The catalog pin is the trust
-boundary: updates arrive only through a new catalog pin.
+MIT (see the repository `LICENSE`). Prompt texts remain attributed to their authors
+and sources as recorded in `data/prompts.json`.
