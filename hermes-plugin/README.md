@@ -21,7 +21,8 @@ A 1:1:2 panel opens above the composer: **场景类目 / 提示词列表 / 提�
 - `↑↓` picks a scene; `→` moves into the prompt list; `↑↓` picks a prompt; `←` back to
   scenes; `Tab` toggles the whole panel between 中文 and English (category list,
   column heads, prompt list, detail text, footer and meta labels); `Enter`
-  inserts; `Esc` closes and returns focus to the composer.
+  inserts; `Esc` closes and returns focus to the composer. The panel starts in
+  Chinese on a Chinese-locale host and in English everywhere else.
 - Inserted text is always the `zh` field verbatim, inline at the caret, no blank line.
   The insertion toast names the scene and the inserted prompt (in the panel's
   current language). Undo works as usual.
