@@ -4,9 +4,9 @@
 
 给 AI Agent 会话框补一条提示词：本地、只读、带出处。当前版本 **0.5.0**。
 
-- 99 条提示词，9 个场景：加目标 / 加深度 / 加广度 / 加约束 / 加证据 / 加检验 / 加读者 / 加执行 / 加时间；每条都有 `zh` + `en`，选择器里 `Tab` 切换整个窗体；75 条逐字可核，17 条他人整理，7 条未核实。
+- 106 条提示词，10 个场景：加对齐 / 加目标 / 加深度 / 加广度 / 加约束 / 加证据 / 加检验 / 加读者 / 加执行 / 加时间；每条都有 `zh` + `en`，选择器里 `Tab` 切换整个窗体；75 条逐字可核，24 条他人整理，7 条未核实。
 - 内容来自 Karpathy、Felix Rieseberg、Daniel Miessler / Fabric contributors、云中江树 / LangGPT、DAIR.AI / Elvis Saravia 和 prompts.chat 的 CC0 贡献者。
-- 官方包只发 75 条 `verbatim`；库里 99 条全部保留。选择器只显示正文和作者/来源，证据留在 `psup audit` / `psup show`。
+- 官方包只发 75 条 `verbatim`；库里 106 条全部保留。选择器只显示正文和作者/来源，证据留在 `psup audit` / `psup show`。
 - 一份 `data/prompts.json`，一个 sha256；没有 Registry、团队、审批、签名、同步、评测。
 
 ## 界面
@@ -43,7 +43,7 @@ python -m pip install --user prompt_toolkit rich
 
 `psup.cmd` 会优先使用 `%LOCALAPPDATA%\Programs\Python\Python312\python.exe`，找不到时回退到 `python`。
 
-当前仓库包含 CLI、99 条数据、1:1:2 TUI 抽屉核心、opencode 适配器、DSH Web 适配器、WorkBuddy Skill 适配器。Claude / pi / Copilot / Hermes 的宿主适配器在后续提交中补齐。
+当前仓库包含 CLI、106 条数据、1:1:2 TUI 抽屉核心、opencode 适配器、DSH Web 适配器、WorkBuddy Skill 适配器。Claude / pi / Copilot / Hermes 的宿主适配器在后续提交中补齐。
 
 ## 用
 
@@ -94,7 +94,7 @@ python3 scripts/build_skill.py
 opencode plugin add "$PWD/adapters/opencode-plugin"
 ```
 
-在会话里输入 `/p`（仅输入框行首）或按 `Alt+P`（任意光标）：打开 1:1:2 三栏选择器——左场景、中条目、右完整正文；会话中它挂在输入框上方并随输入框高度移动，宽度与输入框对齐；首页则居中显示在输入框上方。选择器不设搜索框，直接按 9 个场景目录浏览；打开期间 `↑↓←→` 由选择器接管，不会落进会话框。`Tab` 切换整个窗体的中/英文（顶部、提示行、栏标题、场景、条目、右栏和补入语言）、`Enter` 补入当前光标处、`Esc` 关闭。没有 `app` slot 的宿主才回退为两段选择。
+在会话里输入 `/p`（仅输入框行首）或按 `Alt+P`（任意光标）：打开 1:1:2 三栏选择器——左场景、中条目、右完整正文；会话中它挂在输入框上方并随输入框高度移动，宽度与输入框对齐；首页则居中显示在输入框上方。选择器不设搜索框，直接按 10 个场景目录浏览；打开期间 `↑↓←→` 由选择器接管，不会落进会话框。`Tab` 切换整个窗体的中/英文（顶部、提示行、栏标题、场景、条目、右栏和补入语言）、`Enter` 补入当前光标处、`Esc` 关闭。没有 `app` slot 的宿主才回退为两段选择。
 
 ### DeepSeek Harness
 
@@ -105,7 +105,7 @@ dsh plugin --profile web add "file:$PWD/adapters/dsh-plugin"
 
 兼容性：DSH Web 已在 Linux 与 Windows 11 验证（0.1.4 + DSH 0.2.2-rc.5）；opencode TUI 当前在 Linux 验证，Windows 原生尚未适配。
 
-输入框工具栏的 prompt 图标，或在光标处输入 `；；`（兼容 `;;`），打开上半屏 1:1:2 浮窗；浮窗宽度与会话框一致、左右对齐，停在会话框上方 8px；收起侧栏、缩放窗口时持续跟随。选择器不设搜索框，按 9 个场景目录浏览；`Tab` 切换整个窗体的中/英文，`Enter` 或「插入」补入当前光标处；`/p` 菜单项也可。图标来自 `prompt.svg`（深灰圆角方块 + 荧光绿双引号）。
+输入框工具栏的 prompt 图标，或在光标处输入 `；；`（兼容 `;;`），打开上半屏 1:1:2 浮窗；浮窗宽度与会话框一致、左右对齐，停在会话框上方 8px；收起侧栏、缩放窗口时持续跟随。选择器不设搜索框，按 10 个场景目录浏览；`Tab` 切换整个窗体的中/英文，`Enter` 或双击条目补入当前光标处；`/p` 菜单项也可。选择器右下角的「管理提示词」会打开浏览器进入本地管理后台，后台未运行时自动启动。图标来自 `prompt.svg`（深灰圆角方块 + 荧光绿双引号）。
 
 ### WorkBuddy
 

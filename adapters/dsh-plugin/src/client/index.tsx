@@ -1,12 +1,14 @@
 /**
  * DSH Web client half: a composer button, a `/p` command and a three-column
  * prompt picker rendered above the composer. Selection inserts at the current
- * cursor through InputActions.insertText.
+ * cursor through InputActions.insertText; "manage prompts" opens the local
+ * admin through the Host ensure route.
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import { createPortal } from "react-dom"
-// JSON is bundled into the client artifact; the picker never calls the Host.
+// JSON is bundled into the client artifact; prompt reads never call the Host.
 import payload from "../../../../data/prompts.json"
+import { ADMIN_ENSURE_PATH } from "../shared"
 
 type Lang = "zh" | "en"
 type Focus = "cats" | "items"
@@ -36,6 +38,7 @@ interface Category {
 }
 
 const CATS = [
+  { key: "align", zh: "加对齐", en: "Align" },
   { key: "goal", zh: "加目标", en: "Goal" },
   { key: "depth", zh: "加深度", en: "Depth" },
   { key: "breadth", zh: "加广度", en: "Breadth" },
@@ -149,12 +152,14 @@ const CSS = `
 .skp-empty { color: var(--skp-muted); padding: 12px; font-size: 13px; }
 .skp-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 14px 10px; }
 .skp-foot-hint { color: var(--skp-muted); font-size: 12px; }
-.skp-insert {
-  flex: none; border: 1px solid var(--skp-focus); border-radius: 6px;
+.skp-manage {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--skp-focus); border-radius: 6px;
   background: var(--skp-sel); color: var(--skp-sel-fg); padding: 6px 14px;
   font: 600 12px/1 inherit; cursor: pointer;
 }
-.skp-insert:disabled { opacity: .4; cursor: default; }
+.skp-manage:hover { background: #5a7638; }
+.skp-manage:disabled { opacity: .4; cursor: default; }
 .skp-error { margin: 0 14px 8px; color: #c88370; font-size: 12px; }
 @media (max-width: 760px) {
   .skp-window { top: 3vh; width: 96vw; height: 56vh; }
@@ -321,6 +326,7 @@ function Picker({ picker, anchor, inputActions }: {
   const [catIndex, setCatIndex] = useState(0)
   const [itemIndex, setItemIndex] = useState(0)
   const [error, setError] = useState("")
+  const [opening, setOpening] = useState(false)
   const windowRef = useRef<HTMLDivElement>(null)
 
   const category = CATEGORIES[catIndex] ?? CATEGORIES[0]!
@@ -375,6 +381,29 @@ function Picker({ picker, anchor, inputActions }: {
       picker.close()
     } catch {
       setError(t("插入失败，请重试。", "Insert failed; try again."))
+    }
+  }
+
+  const openAdmin = async (): Promise<void> => {
+    if (opening) return
+    setOpening(true)
+    setError("")
+    try {
+      const response = await fetch(ADMIN_ENSURE_PATH, { method: "POST" })
+      const body = await response.json().catch(() => null) as { ok?: boolean; url?: string; error?: string } | null
+      if (!response.ok || body?.ok !== true || typeof body.url !== "string") {
+        throw new Error(body?.error || `HTTP ${response.status}`)
+      }
+      window.open(body.url, "_blank", "noopener,noreferrer")
+      picker.close()
+    } catch (err) {
+      const detail = err instanceof Error ? err.message : String(err)
+      setError(t(
+        `无法打开管理后台：${detail}`,
+        `Could not open the prompt admin: ${detail}`,
+      ))
+    } finally {
+      setOpening(false)
     }
   }
 
@@ -516,8 +545,8 @@ function Picker({ picker, anchor, inputActions }: {
         <span className="skp-foot-hint">
           {t("双击条目可直接补入", "Double-click an item to insert")}
         </span>
-        <button type="button" className="skp-insert" disabled={!current} onClick={() => insert(current)}>
-          {t("插入", "Insert")}
+        <button type="button" className="skp-manage" disabled={opening} onClick={() => { void openAdmin() }}>
+          {opening ? t("打开中…", "Opening…") : t("管理提示词", "Manage prompts")}
         </button>
       </div>
     </div>

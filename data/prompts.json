@@ -1,6 +1,6 @@
 {
-  "version": "2026-12-03",
-  "count": 99,
+  "version": "2026-12-17",
+  "count": 106,
   "items": [
     {
       "id": "fx-outcome-01",
@@ -2553,6 +2553,188 @@
         "license": "not-declared",
         "rights_basis": "short-quotation-with-attribution",
         "redistribution": "excerpt-only"
+      }
+    },
+    {
+      "id": "lt-restate-01",
+      "cat": "align",
+      "author": "Lauren Tan (@poteto)",
+      "date": "2026-09-29",
+      "url": "https://mp.weixin.qq.com/s/xYOixaHkxsiyL-lAl6fQ4g",
+      "zh": "先别动手，用你自己的话复述一遍：你觉得我的目标是什么，我要解决的问题是什么。",
+      "en": "restate in your own words what you think my goals are and what the problem i'm trying to solve is",
+      "excerpt": false,
+      "nature": "他人整理",
+      "evidence": {
+        "verdict": "paraphrase",
+        "method": "wechat-article-quote",
+        "checked_at": "2026-12-17T16:33:26+08:00"
+      },
+      "source": {
+        "note": "转引自公众号「四维虾」《所有的提示词都是垃圾，除了我写的》(2026-12-11)；原推链接未核到，日期据 poteto.fyi 汇编（2026-12-06 快照）或按文章日期记录。",
+        "license": "not-declared",
+        "rights_basis": "short-quotation-with-attribution",
+        "redistribution": "excerpt-only",
+        "url": "https://mp.weixin.qq.com/s/xYOixaHkxsiyL-lAl6fQ4g",
+        "author": "Lauren Tan (@poteto)",
+        "published_at": "2026-09-29",
+        "quote": "restate in your own words what you think my goals are and what the problem i'm trying to solve is"
+      }
+    },
+    {
+      "id": "lt-evidence-01",
+      "cat": "evidence",
+      "author": "Lauren Tan (@poteto)",
+      "date": "2026-11-29",
+      "url": "https://mp.weixin.qq.com/s/xYOixaHkxsiyL-lAl6fQ4g",
+      "zh": "拿证据说话，别靠感觉下结论。",
+      "en": "be empirical",
+      "excerpt": false,
+      "nature": "他人整理",
+      "evidence": {
+        "verdict": "paraphrase",
+        "method": "wechat-article-quote",
+        "checked_at": "2026-12-17T16:33:27+08:00"
+      },
+      "source": {
+        "note": "转引自公众号「四维虾」《所有的提示词都是垃圾，除了我写的》(2026-12-11)；原推链接未核到，日期据 poteto.fyi 汇编（2026-12-06 快照）或按文章日期记录。",
+        "license": "not-declared",
+        "rights_basis": "short-quotation-with-attribution",
+        "redistribution": "excerpt-only",
+        "url": "https://mp.weixin.qq.com/s/xYOixaHkxsiyL-lAl6fQ4g",
+        "author": "Lauren Tan (@poteto)",
+        "published_at": "2026-11-29",
+        "quote": "be empirical"
+      }
+    },
+    {
+      "id": "lt-goal-01",
+      "cat": "goal",
+      "author": "Lauren Tan (@poteto)",
+      "date": "2026-11-28",
+      "url": "https://mp.weixin.qq.com/s/xYOixaHkxsiyL-lAl6fQ4g",
+      "zh": "让它快 100 倍。",
+      "en": "make this 100x faster",
+      "excerpt": false,
+      "nature": "他人整理",
+      "evidence": {
+        "verdict": "paraphrase",
+        "method": "wechat-article-quote",
+        "checked_at": "2026-12-17T16:33:27+08:00"
+      },
+      "source": {
+        "note": "转引自公众号「四维虾」《所有的提示词都是垃圾，除了我写的》(2026-12-11)；原推链接未核到，日期据 poteto.fyi 汇编（2026-12-06 快照）或按文章日期记录。",
+        "license": "not-declared",
+        "rights_basis": "short-quotation-with-attribution",
+        "redistribution": "excerpt-only",
+        "url": "https://mp.weixin.qq.com/s/xYOixaHkxsiyL-lAl6fQ4g",
+        "author": "Lauren Tan (@poteto)",
+        "published_at": "2026-11-28",
+        "quote": "make this 100x faster"
+      }
+    },
+    {
+      "id": "lt-correct-01",
+      "cat": "check",
+      "author": "Lauren Tan (@poteto)",
+      "date": "2026-12-11",
+      "url": "https://mp.weixin.qq.com/s/xYOixaHkxsiyL-lAl6fQ4g",
+      "zh": "/correct 这些 agent 总是新加配置开关，却不在 schema 里登记。",
+      "en": "/correct agents keep adding new config flags without registering them in the schema",
+      "excerpt": false,
+      "nature": "他人整理",
+      "evidence": {
+        "verdict": "paraphrase",
+        "method": "wechat-article-quote",
+        "checked_at": "2026-12-17T16:33:27+08:00"
+      },
+      "source": {
+        "note": "转引自公众号「四维虾」《所有的提示词都是垃圾，除了我写的》(2026-12-11)；原推日期未核到，date 按文章日期记。 依赖 pstack 的 /correct 命令。",
+        "license": "not-declared",
+        "rights_basis": "short-quotation-with-attribution",
+        "redistribution": "excerpt-only",
+        "url": "https://mp.weixin.qq.com/s/xYOixaHkxsiyL-lAl6fQ4g",
+        "author": "Lauren Tan (@poteto)",
+        "published_at": "2026-12-11",
+        "quote": "/correct agents keep adding new config flags without registering them in the schema"
+      }
+    },
+    {
+      "id": "lt-overnight-01",
+      "cat": "execution",
+      "author": "Lauren Tan (@poteto)",
+      "date": "2026-12-11",
+      "url": "https://mp.weixin.qq.com/s/xYOixaHkxsiyL-lAl6fQ4g",
+      "zh": "我去睡了：继续自主往下干，直到所有 fixture 测试都通过。别停。留一份决策日志，我早上起来能查。",
+      "en": "im going to bed, keep going autonomously until every fixture passes. do not stop. keep a decision log i can audit in the morning.",
+      "excerpt": false,
+      "nature": "他人整理",
+      "evidence": {
+        "verdict": "paraphrase",
+        "method": "wechat-article-quote",
+        "checked_at": "2026-12-17T16:33:27+08:00"
+      },
+      "source": {
+        "note": "转引自公众号「四维虾」《所有的提示词都是垃圾，除了我写的》(2026-12-11)；原推日期未核到，date 按文章日期记。",
+        "license": "not-declared",
+        "rights_basis": "short-quotation-with-attribution",
+        "redistribution": "excerpt-only",
+        "url": "https://mp.weixin.qq.com/s/xYOixaHkxsiyL-lAl6fQ4g",
+        "author": "Lauren Tan (@poteto)",
+        "published_at": "2026-12-11",
+        "quote": "im going to bed, keep going autonomously until every fixture passes. do not stop. keep a decision log i can audit in the morning."
+      }
+    },
+    {
+      "id": "lt-audit-01",
+      "cat": "check",
+      "author": "Lauren Tan (@poteto)",
+      "date": "2026-12-03",
+      "url": "https://mp.weixin.qq.com/s/xYOixaHkxsiyL-lAl6fQ4g",
+      "zh": "审计本仓库里所有写给 agent 看的非结构化文字（AGENTS.md、skills、cursor 规则、架构/规格 Markdown 文档），尽量把它们替换成可执行的代码、类型、lint 和测试；然后用实证证明哪些文字真的配得上它的上下文窗口。",
+      "en": "Audit all unstructured agent-facing text in this repo (AGENTS.md, skills, cursor rules, architecture/spec markdown docs) and replace as much of it as possible with executable code, types, lints, and tests. Then prove empirically what text actually earns its context window.",
+      "excerpt": true,
+      "nature": "他人整理",
+      "evidence": {
+        "verdict": "paraphrase",
+        "method": "wechat-article-quote",
+        "checked_at": "2026-12-17T16:33:27+08:00"
+      },
+      "source": {
+        "note": "转引自公众号「四维虾」《所有的提示词都是垃圾，除了我写的》(2026-12-11)；原推链接未核到，日期据 poteto.fyi 汇编（2026-12-06 快照）或按文章日期记录。",
+        "license": "not-declared",
+        "rights_basis": "short-quotation-with-attribution",
+        "redistribution": "excerpt-only",
+        "url": "https://mp.weixin.qq.com/s/xYOixaHkxsiyL-lAl6fQ4g",
+        "author": "Lauren Tan (@poteto)",
+        "published_at": "2026-12-03",
+        "quote": "Audit all unstructured agent-facing text in this repo (AGENTS.md, skills, cursor rules, architecture/spec markdown docs) and replace as much of it as possible with executable code, types, lints, and tests. Then prove empirically what text actually earns its context window."
+      }
+    },
+    {
+      "id": "lt-words-01",
+      "cat": "align",
+      "author": "Lauren Tan (@poteto)",
+      "date": "2026-12-11",
+      "url": "https://mp.weixin.qq.com/s/xYOixaHkxsiyL-lAl6fQ4g",
+      "zh": "去学新词。你只能要到你能想象出来的东西。",
+      "en": "learn new words. you can only ask for what you can imagine.",
+      "excerpt": false,
+      "nature": "他人整理",
+      "evidence": {
+        "verdict": "paraphrase",
+        "method": "wechat-article-quote",
+        "checked_at": "2026-12-17T16:33:27+08:00"
+      },
+      "source": {
+        "note": "转引自公众号「四维虾」《所有的提示词都是垃圾，除了我写的》(2026-12-11)；原推日期未核到，date 按文章日期记。",
+        "license": "not-declared",
+        "rights_basis": "short-quotation-with-attribution",
+        "redistribution": "excerpt-only",
+        "url": "https://mp.weixin.qq.com/s/xYOixaHkxsiyL-lAl6fQ4g",
+        "author": "Lauren Tan (@poteto)",
+        "published_at": "2026-12-11",
+        "quote": "learn new words. you can only ask for what you can imagine."
       }
     }
   ]

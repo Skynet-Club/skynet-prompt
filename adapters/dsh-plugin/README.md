@@ -1,6 +1,6 @@
 # dsh-skynet-prompt
 
-DeepSeek Harness 的提示词选择器：在会话输入框里按场景浏览 99 条带出处的提示词，把中文或英文正文补到光标处。
+DeepSeek Harness 的提示词选择器：在会话输入框里按场景浏览 106 条带出处的提示词，把中文或英文正文补到光标处；也可以从「管理提示词」进入本地管理后台。
 
 ![icon](assets/prompt.svg)
 
@@ -38,16 +38,17 @@ dsh plugin --profile desktop add "file:C:/path/to/skynet-prompt/adapters/dsh-plu
 | 输入 `；；` 或 `;;` | 打开选择器 |
 | `/p` 命令 | 打开选择器 |
 | 工具栏 prompt 图标 | 打开选择器 |
+| 选择器右下角「管理提示词」 | 打开浏览器进入本地管理后台；后台未运行时会自动启动 |
 
-`↑↓` 选择 · `←→` 切栏 · `Tab` 切换中/英文 · `Enter` 插入 · `Esc` 关闭。
+`↑↓` 选择 · `←→` 切栏 · `Tab` 切换中/英文 · `Enter` 或双击条目插入 · `Esc` 关闭。
 
 ## 包内容
 
 ```text
 package.json        包清单、bundle patch、客户端注入声明
 cordis.patch.yml    把宿主半边挂进 profile 的 patch
-lib/index.js        宿主半边（空壳，选择器在 Web 客户端）
-lib/client.js       打包好的 Web 客户端（含 99 条提示词数据）
+lib/index.js        宿主半边（「管理提示词」入口：确保并启动本地管理后台）
+lib/client.js       打包好的 Web 客户端（含 106 条提示词数据）
 locale/zh.json      展示元数据（中文）
 locale/en.json      展示元数据（英文）
 docs/DETAIL.md      插件详情页

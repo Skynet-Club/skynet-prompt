@@ -57,6 +57,25 @@ function firstLine(value, max = 94) {
   return text.length > max ? text.slice(0, max - 1) + "…" : text;
 }
 
+function localDateString(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function nextCustomId() {
+  const stamp = localDateString().replaceAll("-", "");
+  const used = new Set(state.items.map(item => item.id));
+  let sequence = state.items.length + 1;
+  let id = `custom-${stamp}-${String(sequence).padStart(2, "0")}`;
+  while (used.has(id)) {
+    sequence += 1;
+    id = `custom-${stamp}-${String(sequence).padStart(2, "0")}`;
+  }
+  return id;
+}
+
 function sceneLabel(key) {
   const row = state.categories.find(category => category.key === key);
   return row ? row.name : key || "未分类";
@@ -230,10 +249,9 @@ function newPrompt() {
   if (state.dirty && !confirm("当前表单还有未保存的修改，确定新建？")) return;
   state.creating = true;
   state.selectedId = null;
-  const today = new Date().toISOString().slice(0, 10);
-  const stamp = today.replaceAll("-", "");
+  const today = localDateString();
   const item = {
-    id: `custom-${stamp}-${String(state.items.length + 1).padStart(2, "0")}`,
+    id: nextCustomId(),
     cat: state.scene === "all" ? "goal" : state.scene,
     author: "",
     date: today,
@@ -262,7 +280,7 @@ function fillEditor(item, isNew = false) {
   form.elements.id.value = item.id || "";
   form.elements.cat.value = item.cat || "goal";
   form.elements.author.value = item.author || "";
-  form.elements.date.value = item.date || new Date().toISOString().slice(0, 10);
+  form.elements.date.value = item.date || localDateString();
   form.elements.url.value = item.url || "";
   form.elements.zh.value = item.zh || "";
   form.elements.en.value = item.en || "";

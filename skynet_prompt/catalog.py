@@ -13,6 +13,7 @@ from pathlib import Path
 
 DEFAULT_DATA = Path(__file__).resolve().parent.parent / "data"
 CATS = [
+    ("加对齐", "align"),
     ("加目标", "goal"),
     ("加深度", "depth"),
     ("加广度", "breadth"),
@@ -24,6 +25,7 @@ CATS = [
     ("加时间", "time"),
 ]
 CATS_EN = {
+    "align": "Align",
     "goal": "Goal",
     "depth": "Depth",
     "breadth": "Breadth",

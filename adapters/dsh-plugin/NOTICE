@@ -1,15 +1,15 @@
 skynet-prompt — attribution and licensing
 =========================================
 
-Package        dsh-skynet-prompt 0.3.0
+Package        dsh-skynet-prompt 0.4.0
 Code license   MIT (see LICENSE)
-Data           data/prompts.json, version 2026-12-03
-Data sha256    0d589c99af7d1578f37e409ff3e8251f42fb758a295422a2d8bdd607f057f6da
-Entries        99
-Evidence       paraphrase 17 · unverified 7 · verbatim 75
-Licenses       CC0-1.0 10 · MIT 15 · not-declared 74
-Redistribution 25 full text · 74 short quotation
-Scenes         加目标 5 · 加深度 14 · 加广度 9 · 加约束 11 · 加证据 3 · 加检验 10 · 加读者 13 · 加执行 32 · 加时间 2
+Data           data/prompts.json, version 2026-12-17
+Data sha256    33b13a088ed8993169734b667520061ba8ed2fb01fb5a33845317d3132ed293b
+Entries        106
+Evidence       paraphrase 24 · unverified 7 · verbatim 75
+Licenses       CC0-1.0 10 · MIT 15 · not-declared 81
+Redistribution 25 full text · 81 short quotation
+Scenes         加对齐 2 · 加目标 6 · 加深度 14 · 加广度 9 · 加约束 11 · 加证据 4 · 加检验 12 · 加读者 13 · 加执行 33 · 加时间 2
 
 The full-text entries are redistributed under their own MIT or CC0-1.0
 license. The short-quotation entries keep author, date and source link;
@@ -117,3 +117,10 @@ kp-video-01	Reader	Andrej Karpathy	2026-10-02	not-declared	paraphrase	他人整�
 sw-keyart-01	Constraints	Simon Willison	2026-08-05	not-declared	verbatim	本人原文	https://simonwillison.net/2026/Aug/5/raccoon-heist/
 sw-raccoon-desc-01	Execution	Simon Willison	2026-08-05	not-declared	verbatim	本人原文	https://simonwillison.net/2026/Aug/5/raccoon-heist/
 sw-raccoon-img-01	Execution	Simon Willison	2026-08-05	not-declared	verbatim	本人原文	https://simonwillison.net/2026/Aug/5/raccoon-heist/
+lt-restate-01	Align	Lauren Tan (@poteto)	2026-09-29	not-declared	paraphrase	他人整理	https://mp.weixin.qq.com/s/xYOixaHkxsiyL-lAl6fQ4g
+lt-evidence-01	Evidence	Lauren Tan (@poteto)	2026-11-29	not-declared	paraphrase	他人整理	https://mp.weixin.qq.com/s/xYOixaHkxsiyL-lAl6fQ4g
+lt-goal-01	Goal	Lauren Tan (@poteto)	2026-11-28	not-declared	paraphrase	他人整理	https://mp.weixin.qq.com/s/xYOixaHkxsiyL-lAl6fQ4g
+lt-correct-01	Check	Lauren Tan (@poteto)	2026-12-11	not-declared	paraphrase	他人整理	https://mp.weixin.qq.com/s/xYOixaHkxsiyL-lAl6fQ4g
+lt-overnight-01	Execution	Lauren Tan (@poteto)	2026-12-11	not-declared	paraphrase	他人整理	https://mp.weixin.qq.com/s/xYOixaHkxsiyL-lAl6fQ4g
+lt-audit-01	Check	Lauren Tan (@poteto)	2026-12-03	not-declared	paraphrase	他人整理	https://mp.weixin.qq.com/s/xYOixaHkxsiyL-lAl6fQ4g
+lt-words-01	Align	Lauren Tan (@poteto)	2026-12-11	not-declared	paraphrase	他人整理	https://mp.weixin.qq.com/s/xYOixaHkxsiyL-lAl6fQ4g

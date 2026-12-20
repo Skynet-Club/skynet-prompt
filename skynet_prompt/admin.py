@@ -129,41 +129,73 @@ class AdminStore:
             raise AdminError(f"场景不存在：{item['cat']}")
         for field in ("author", "date", "url", "zh", "en"):
             item[field] = text(field)
-        item["excerpt"] = bool(payload.get("excerpt", item.get("excerpt", False)))
+        if "excerpt" in payload and not isinstance(payload["excerpt"], bool):
+            raise AdminError("excerpt 必须是布尔值")
+        item["excerpt"] = payload.get("excerpt", bool(item.get("excerpt", False)))
 
         nature = payload.get("nature", item.get("nature", "未核实"))
         if nature not in NATURES:
             raise AdminError(f"性质不存在：{nature}")
         item["nature"] = nature
 
-        evidence = dict(item.get("evidence") or {})
-        evidence.update(payload.get("evidence") or {})
+        evidence_input = payload.get("evidence")
+        if evidence_input is not None and not isinstance(evidence_input, dict):
+            raise AdminError("evidence 必须是 JSON 对象")
+        evidence_input = evidence_input or {}
+        old_evidence = item.get("evidence")
+        old_verdict = old_evidence.get("verdict") if isinstance(old_evidence, dict) else None
+        evidence = dict(old_evidence) if isinstance(old_evidence, dict) else {}
+        evidence.update(evidence_input)
         verdict = evidence.get("verdict", "unverified")
-        if verdict not in EVIDENCE_VERDICTS:
+        if not isinstance(verdict, str) or verdict not in EVIDENCE_VERDICTS:
             raise AdminError(f"证据等级不存在：{verdict}")
         evidence["verdict"] = verdict
+        if old is None or verdict != old_verdict:
+            if "checked_at" not in evidence_input:
+                evidence["checked_at"] = datetime.now().astimezone().isoformat(timespec="seconds")
+            if "method" not in evidence_input:
+                evidence["method"] = "admin-edit"
         evidence.setdefault("checked_at", datetime.now().astimezone().isoformat(timespec="seconds"))
         evidence.setdefault("method", "admin-edit")
         item["evidence"] = evidence
 
-        source = dict(item.get("source") or {})
-        source.update(payload.get("source") or {})
+        source_input = payload.get("source")
+        if source_input is not None and not isinstance(source_input, dict):
+            raise AdminError("source 必须是 JSON 对象")
+        source_input = source_input or {}
+        old_source = item.get("source")
+        source = dict(old_source) if isinstance(old_source, dict) else {}
+        source.update(source_input)
         source["url"] = item["url"]
         source["author"] = item["author"]
-        source.setdefault("published_at", item["date"])
-        source.setdefault("quote", item["en"][:500] + ("…" if len(item["en"]) > 500 else ""))
-        license_name = str(source.get("license") or "not-declared").strip()
+        if "published_at" not in source_input and (
+            old is None or item["date"] != old.get("date") or not source.get("published_at")
+        ):
+            source["published_at"] = item["date"]
+        if "quote" not in source_input and (
+            old is None or item["en"] != old.get("en") or not source.get("quote")
+        ):
+            source["quote"] = item["en"][:500] + ("…" if len(item["en"]) > 500 else "")
+        raw_license = source.get("license")
+        if raw_license is None or (isinstance(raw_license, str) and not raw_license.strip()):
+            license_name = "not-declared"
+        elif not isinstance(raw_license, str):
+            raise AdminError("许可必须是字符串")
+        else:
+            license_name = raw_license.strip()
         rights_basis = source.get("rights_basis", "short-quotation-with-attribution")
         redistribution = source.get("redistribution", "excerpt-only")
-        if rights_basis not in RIGHTS_BASES:
+        if not isinstance(rights_basis, str) or rights_basis not in RIGHTS_BASES:
             raise AdminError(f"权利依据不存在：{rights_basis}")
-        if redistribution not in DISTRIBUTION:
+        if not isinstance(redistribution, str) or redistribution not in DISTRIBUTION:
             raise AdminError(f"再分发范围不存在：{redistribution}")
         source["license"] = license_name
         source["rights_basis"] = rights_basis
         source["redistribution"] = redistribution
         if source.get("note") is not None:
-            source["note"] = str(source["note"]).strip()
+            if not isinstance(source["note"], str):
+                raise AdminError("来源备注必须是字符串")
+            source["note"] = source["note"].strip()
         item["source"] = source
         return item
 
@@ -322,14 +354,17 @@ class AdminHandler(BaseHTTPRequestHandler):
         if not self._origin_ok():
             raise AdminError("拒绝非本机来源的写请求")
         content_type = self.headers.get("Content-Type", "")
-        if "application/json" not in content_type:
+        if "application/json" not in content_type.lower():
             raise AdminError("请求必须是 application/json")
-        length = int(self.headers.get("Content-Length", "0"))
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except (TypeError, ValueError) as exc:
+            raise AdminError("Content-Length 无效") from exc
         if length <= 0 or length > 8 * 1024 * 1024:
             raise AdminError("请求体为空或过大")
         try:
             payload = json.loads(self.rfile.read(length))
-        except json.JSONDecodeError as exc:
+        except (json.JSONDecodeError, UnicodeDecodeError) as exc:
             raise AdminError(f"JSON 解析失败：{exc}") from exc
         if not isinstance(payload, dict):
             raise AdminError("请求体必须是 JSON 对象")

@@ -41,7 +41,7 @@ def test_list_and_print():
 def test_categories_and_audit():
     categories = run("categories", "--json")
     assert categories.returncode == 0, categories.stderr
-    assert len(json.loads(categories.stdout)) == 9
+    assert len(json.loads(categories.stdout)) == 10
     audit = run("audit", "--json")
     assert audit.returncode == 0, audit.stderr
     assert json.loads(audit.stdout)["official_ready"] is True

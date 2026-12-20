@@ -1,14 +1,19 @@
 {
   "schema_version": 1,
-  "version": "2026-12-03",
-  "count": 99,
+  "version": "2026-12-17",
+  "count": 106,
   "official_count": 75,
-  "sha256": "0d589c99af7d1578f37e409ff3e8251f42fb758a295422a2d8bdd607f057f6da",
+  "sha256": "33b13a088ed8993169734b667520061ba8ed2fb01fb5a33845317d3132ed293b",
   "cats": {
+    "align": {
+      "name": "加对齐",
+      "en": "Align",
+      "count": 2
+    },
     "goal": {
       "name": "加目标",
       "en": "Goal",
-      "count": 5
+      "count": 6
     },
     "depth": {
       "name": "加深度",
@@ -28,12 +33,12 @@
     "evidence": {
       "name": "加证据",
       "en": "Evidence",
-      "count": 3
+      "count": 4
     },
     "check": {
       "name": "加检验",
       "en": "Check",
-      "count": 10
+      "count": 12
     },
     "reader": {
       "name": "加读者",
@@ -43,7 +48,7 @@
     "execution": {
       "name": "加执行",
       "en": "Execution",
-      "count": 32
+      "count": 33
     },
     "time": {
       "name": "加时间",
@@ -52,18 +57,18 @@
     }
   },
   "evidence": {
-    "paraphrase": 17,
+    "paraphrase": 24,
     "unverified": 7,
     "verbatim": 75
   },
   "rights": {
     "explicit-license": 25,
-    "short-quotation-with-attribution": 74
+    "short-quotation-with-attribution": 81
   },
   "natures": {
     "未核实": 7,
     "本人原文": 13,
-    "他人整理": 17,
+    "他人整理": 24,
     "项目原文": 62
   },
   "require_evidence": true,

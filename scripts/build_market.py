@@ -44,7 +44,7 @@ ICON_MAX_BYTES = 256 * 1024
 SEMVER = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$")
 
 SCENE_EN = {
-    "goal": "Goal", "depth": "Depth", "breadth": "Breadth",
+    "align": "Align", "goal": "Goal", "depth": "Depth", "breadth": "Breadth",
     "constraint": "Constraints", "evidence": "Evidence", "check": "Check",
     "reader": "Reader", "execution": "Execution", "time": "Time",
 }
@@ -79,7 +79,7 @@ def render_notice(items: list[dict], meta: dict, package: dict, data_sha: str) -
     full = sum(1 for item in items if _license_of(item) in FULL_TEXT_LICENSES)
     quoted = len(items) - full
     scene_order = [
-        ("加目标", "goal"), ("加深度", "depth"), ("加广度", "breadth"),
+        ("加对齐", "align"), ("加目标", "goal"), ("加深度", "depth"), ("加广度", "breadth"),
         ("加约束", "constraint"), ("加证据", "evidence"), ("加检验", "check"),
         ("加读者", "reader"), ("加执行", "execution"), ("加时间", "time"),
     ]
@@ -148,8 +148,8 @@ def build_index(package: dict, meta: dict, items: list[dict], icon_path: Path,
                 repo_path: str = DEFAULT_REPO_PATH) -> dict:
     title_zh = "提示词选择器"
     title_en = "Prompt picker"
-    desc_zh = f"按场景浏览 {len(items)} 条带出处的提示词，把中文或英文正文补到光标处。"
-    desc_en = f"Browse {len(items)} sourced prompts by scene and insert the Chinese or English text at the cursor."
+    desc_zh = f"按场景浏览 {len(items)} 条带出处的提示词，把中文或英文正文补到光标处；还可打开本地管理后台管理提示词。"
+    desc_en = f"Browse {len(items)} sourced prompts by scene, insert the Chinese or English text at the cursor, and open the local prompt admin."
     if source_type == "git":
         if not repository:
             raise SystemExit("--source git needs --repository (the repository web URL)")

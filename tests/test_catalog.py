@@ -9,7 +9,7 @@ def test_library_keeps_all_content():
     catalog = default_catalog().load()
     meta = catalog.meta()
     assert len(catalog.items()) == meta["count"]
-    assert len(catalog.categories()) == 9
+    assert len(catalog.categories()) == 10
     assert sum(row["count"] for row in catalog.categories()) == meta["count"]
     assert all(row["count"] > 0 for row in catalog.categories())
 
@@ -23,11 +23,11 @@ def test_prompts_are_bilingual():
 def test_scene_taxonomy():
     rows = default_catalog().load().categories()
     assert [row["name"] for row in rows] == [
-        "加目标", "加深度", "加广度", "加约束",
+        "加对齐", "加目标", "加深度", "加广度", "加约束",
         "加证据", "加检验", "加读者", "加执行", "加时间",
     ]
     assert [row["en"] for row in rows] == [
-        "Goal", "Depth", "Breadth", "Constraints",
+        "Align", "Goal", "Depth", "Breadth", "Constraints",
         "Evidence", "Check", "Reader", "Execution", "Time",
     ]
     assert all(row["count"] > 0 for row in rows)

@@ -15,6 +15,9 @@ import market  # noqa: E402
 
 ADAPTER = ROOT / "adapters" / "workbuddy"
 ZIP_PATH = ROOT / "dist" / "workbuddy" / "skynet-prompt-0.0.1.zip"
+DATA = json.loads((ROOT / "data" / "prompts.json").read_text(encoding="utf-8"))
+META = json.loads((ROOT / "data" / "meta.json").read_text(encoding="utf-8"))
+COUNT = len(DATA["items"])
 
 # 全新克隆没有 dist/：测试前按需生成市场包
 if not ZIP_PATH.is_file():
@@ -54,7 +57,7 @@ def test_market_zip_structure():
         for need in ("index.tsv", "manifest.json", "scripts/prompt.py"):
             assert need in names, need
         prompts = [n for n in names if n.startswith("prompts/") and n.endswith(".md")]
-        assert len(prompts) == 99
+        assert len(prompts) == COUNT
 
 
 def test_market_zip_frontmatter_and_manifest():
@@ -67,11 +70,11 @@ def test_market_zip_frontmatter_and_manifest():
         for token in ("{{version}}", "{{count}}", "{{sha}}"):
             assert token not in skill
         manifest = json.loads(zf.read("manifest.json").decode("utf-8"))
-        assert manifest["count"] == 99
+        assert manifest["count"] == COUNT
         assert manifest["plugin_version"] == "0.0.1"
-        assert manifest["data_sha256"] == "0d589c99af7d1578f37e409ff3e8251f42fb758a295422a2d8bdd607f057f6da"
+        assert manifest["data_sha256"] == META["sha256"]
         index = zf.read("index.tsv").decode("utf-8").splitlines()
-        assert len(index) - 1 == 99                  # 减表头
+        assert len(index) - 1 == COUNT               # 减表头
 
 
 def test_market_zip_no_secrets():

@@ -72,7 +72,7 @@ def test_workbuddy_helper_query_and_verbatim(tmp: Path):
     cats = _run(helper, "categories", "--json")
     assert cats.returncode == 0, cats.stderr
     rows = json.loads(cats.stdout)
-    assert len(rows) == 9 and sum(row["count"] for row in rows) == EXPECTED
+    assert len(rows) == 10 and sum(row["count"] for row in rows) == EXPECTED
 
     listed = _run(helper, "list", "加证据", "--json")
     assert listed.returncode == 0, listed.stderr
