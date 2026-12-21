@@ -1,15 +1,19 @@
 name: skynet-prompt
 label: Skynet Prompt
-version: 1.0.0
+version: 1.1.0
 author: Skynet-Club
 license: MIT
 homepage: https://github.com/Skynet-Club/skynet-prompt
 description: >
-  Prompt picker for the Hermes Desktop composer: 99 sourced prompts (75
-  verbatim, 17 paraphrase, 7 unverified) with Chinese and English text across
-  9 scenes, inserted at the caret. Open it with ;; (or ；；) at the end of the
-  composer text, Ctrl+Alt+P, or the command palette. Desktop-only
+  Prompt picker for the Hermes Desktop composer: 106 sourced prompts (75
+  verbatim, 24 paraphrase, 7 unverified) with Chinese and English text across
+  10 scenes, inserted at the caret. Open it with ;; (or ；；) at the end of the
+  composer text, Ctrl+Alt+P, or the command palette. A "Manage prompts" button
+  in the footer opens the local prompt-library admin (http://127.0.0.1:8788/)
+  in the default browser; when the admin is not running it reveals the
+  start-admin.cmd launcher so the user can start it. Desktop-only
   (desktop/plugin.js); no agent tools, hooks, middleware, config, env vars,
-  network calls, file reads or shell.
+  file reads or shell; opens the admin via the SDK OS door (openExternal /
+  revealPath) plus a best-effort no-cors reachability probe.
 requires_hermes: ">=1.0.0"
 tags: [desktop, prompts, prompt-library]

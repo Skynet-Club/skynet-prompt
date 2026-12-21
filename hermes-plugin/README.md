@@ -1,19 +1,19 @@
 # Skynet Prompt — Hermes Desktop plugin
 
-Pick one of 99 sourced prompt-engineering prompts inside the Hermes Desktop
+Pick one of 106 sourced prompt-engineering prompts inside the Hermes Desktop
 composer and insert it at the caret. The library draws on Andrej Karpathy,
 Felix Rieseberg, Anthropic, OpenAI, Daniel Miessler / Fabric, 云中江树 / LangGPT,
-DAIR.AI / Elvis Saravia and CC0 contributors from prompts.chat — every entry
-keeps its author and source link.
+DAIR.AI / Elvis Saravia, Lauren Tan and CC0 contributors from prompts.chat —
+every entry keeps its author and source link.
 
 ![Skynet Prompt picker](assets/screenshot.png)
 
 ## What it does
 
 A 1:1:2 panel opens above the composer: **场景类目 / 提示词列表 / 提示词详情**
-(Categories / Prompts / Detail). 99 entries in 9 scenes: 加目标 Goal, 加深度 Depth,
-加广度 Breadth, 加约束 Constraints, 加证据 Evidence, 加检验 Check, 加读者 Reader,
-加执行 Execution, 加时间 Time.
+(Categories / Prompts / Detail). 106 entries in 10 scenes: 加对齐 Align, 加目标
+Goal, 加深度 Depth, 加广度 Breadth, 加约束 Constraints, 加证据 Evidence, 加检验
+Check, 加读者 Reader, 加执行 Execution, 加时间 Time.
 
 - Type `；；` or `;;` at the end of the draft, press `Ctrl+Alt+P`, or run
   **Skynet Prompt: insert a prompt from the library (从提示词库插入一条)** from
@@ -26,10 +26,14 @@ A 1:1:2 panel opens above the composer: **场景类目 / 提示词列表 / 提�
 - Inserted text is always the `zh` field verbatim, inline at the caret, no blank line.
   The insertion toast names the scene and the inserted prompt (in the panel's
   current language). Undo works as usual.
+- The footer's **管理提示词 / Manage prompts** button opens the local prompt-library
+  admin (http://127.0.0.1:8788/) in the default browser. If the admin is not
+  running it reveals `start-admin.cmd` in Explorer so you can start it, then
+  press the button again.
 
 ## Install
 
-From the Hermes Marketplace / plugin catalog (once listed):
+From the Hermes Marketplace / plugin catalog:
 
 ```bash
 hermes plugins install skynet-prompt
@@ -43,25 +47,29 @@ Local development: copy this directory to `~/.hermes/plugins/skynet-prompt/`
 
 ## Data and evidence
 
-Library version `2026-12-03`: 99 prompts, 9 scenes, 75 `verbatim` (quotable as the
-author's own words), 17 `paraphrase` (someone else's organised notes), 7 `unverified`
-(unconfirmed attribution). The panel only shows body + author + source; the
-evidence class and source URL live on each entry (`nature`, `url`) and in the
-upstream `data/prompts.json` in this repository. The all-verbatim official package
-ships the 75 `verbatim` entries; this plugin keeps all 99.
+Library version `2026-12-17`: 106 prompts, 10 scenes, 75 `verbatim` (quotable as
+the author's own words), 24 `paraphrase` (someone else's organised notes), 7
+`unverified` (unconfirmed attribution). The panel only shows body + author +
+source; the evidence class and source URL live on each entry (`nature`, `url`)
+and in the upstream `data/prompts.json` in this repository. The all-verbatim
+official package ships the 75 `verbatim` entries; this plugin keeps all 106.
 
 ## Disclosure
 
-Desktop-only plugin. It **does not** make network requests, read or write files, run
-shell commands, store credentials, send telemetry, or self-update. It uses only the
-Hermes Desktop plugin SDK: `ctx.register` (composer panel, keybind, palette entry),
-`host.composer.getDraft/setDraft/insertText/focus`, `host.notify`, and a 350 ms
-`ctx.setInterval` poll of the composer draft to catch the `；；` / `;;` sentinel.
+Desktop-only plugin. It **does not** read or write files, run shell commands,
+store credentials, send telemetry, or self-update. It uses only the Hermes
+Desktop plugin SDK: `ctx.register` (composer panel, keybind, palette entry),
+`host.composer.getDraft/setDraft/insertText/focus`, `host.notify`, the OS door
+(`ctx.os.openExternal` to open the admin, `ctx.os.revealPath` to reveal its
+launcher), and a 350 ms `ctx.setInterval` poll of the composer draft to catch
+the `；；` / `;;` sentinel. The "manage prompts" button performs one
+best-effort `no-cors` reachability probe of the local admin before opening it.
 The poll calls `setDraft` only when the draft ends with a trigger; a `keydown`
-listener is attached to `window` only while the picker is open. The prompt data is
-inlined in `desktop/plugin.js`; no background process survives the plugin being
-unloaded, and the poll timer only runs while the plugin is enabled. No agent tools,
-hooks, middleware, config schema or environment variables are declared.
+listener is attached to `window` only while the picker is open. The prompt data
+is inlined in `desktop/plugin.js`; no background process survives the plugin
+being unloaded, and the poll timer only runs while the plugin is enabled. No
+agent tools, hooks, middleware, config schema or environment variables are
+declared.
 
 ## License
 
