@@ -155,10 +155,9 @@ const S = {
   },
   empty: { padding: '10px', color: 'var(--ui-text-quaternary)', fontSize: '11.5px' },
   manage: {
-    flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-    border: '1px solid var(--ui-accent)', borderRadius: '6px', marginLeft: '10px',
-    background: 'var(--ui-bg-secondary)', color: 'var(--ui-accent)',
-    padding: '2px 10px', font: '600 11px/1.5 inherit', cursor: 'pointer', whiteSpace: 'nowrap'
+    font: 'inherit', fontSize: '11px', padding: '1px 8px', borderRadius: '999px',
+    border: '1px solid var(--ui-stroke-secondary)', color: 'var(--ui-text-secondary)',
+    background: 'var(--ui-bg-secondary)', whiteSpace: 'nowrap', cursor: 'pointer'
   },
   manageDisabled: { opacity: 0.4, cursor: 'default' }
 }
@@ -271,6 +270,13 @@ function Picker() {
           jsx('span', { style: S.title, children: 'Skynet-Prompt' }),
           jsx('span', { style: S.hint, children: txt.tabHint }),
           jsx('span', { style: S.lang, children: lang === 'zh' ? '中文' : 'En' }),
+          jsx('button', {
+            type: 'button',
+            onClick: onManage,
+            disabled: opening,
+            style: opening ? { ...S.manage, ...S.manageDisabled } : S.manage,
+            children: opening ? txt.manageOpening : txt.manage
+          }),
           jsx('span', { style: S.hint, children: `${items.length} / ${PROMPTS.length}` })
         ]
       }),
@@ -343,14 +349,7 @@ function Picker() {
         style: S.foot,
         children: [
           jsx('span', { children: txt.keys }),
-          jsx('span', { children: txt.foot }),
-          jsx('button', {
-            type: 'button',
-            onClick: onManage,
-            disabled: opening,
-            style: opening ? { ...S.manage, ...S.manageDisabled } : S.manage,
-            children: opening ? txt.manageOpening : txt.manage
-          })
+          jsx('span', { children: txt.foot })
         ]
       })
     ]
