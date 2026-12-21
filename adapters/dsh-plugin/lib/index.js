@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 const ADMIN_ORIGIN = "http://127.0.0.1:8788/";
 const ADMIN_HEALTH_URL = `${ADMIN_ORIGIN}api/health`;
 const ADMIN_ENSURE_PATH = "/skynet-prompt/admin/ensure";
+const LIBRARY_PATH = "/skynet-prompt/library";
 // src/index.ts
 /**
 * Host half: the picker lives in the Web client. This entry adds the
@@ -144,6 +145,43 @@ function apply(ctx) {
 		res.setHeader("cache-control", "no-store");
 		res.end(JSON.stringify(payload));
 	};
+	ctx.effect(() => ctx.webServer.register({
+		kind: "exact",
+		path: LIBRARY_PATH,
+		auth: "required",
+		handler: async (req, res, peer) => {
+			if (peer?.principal?.kind !== "owner") {
+				sendJson(res, 403, {
+					ok: false,
+					error: "owner access required"
+				});
+				return;
+			}
+			if (req.method !== "GET") {
+				res.setHeader("allow", "GET");
+				sendJson(res, 405, {
+					ok: false,
+					error: "GET required"
+				});
+				return;
+			}
+			try {
+				const upstream = await fetch(`${ADMIN_ORIGIN}api/export`, {
+					redirect: "error",
+					signal: AbortSignal.timeout(2e3)
+				});
+				if (!upstream.ok) throw new Error("admin unavailable");
+				const library = await upstream.json();
+				if (!Array.isArray(library?.items)) throw new Error("invalid library");
+				sendJson(res, 200, library);
+			} catch {
+				sendJson(res, 503, {
+					ok: false,
+					error: "local prompt library unavailable"
+				});
+			}
+		}
+	}), "dsh-skynet-prompt: live library");
 	ctx.effect(() => ctx.webServer.register({
 		kind: "exact",
 		path: ADMIN_ENSURE_PATH,

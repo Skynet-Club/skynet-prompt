@@ -1,7 +1,7 @@
 skynet-prompt — attribution and licensing
 =========================================
 
-Package        dsh-skynet-prompt 0.4.0
+Package        dsh-skynet-prompt 0.5.0
 Code license   MIT (see LICENSE)
 Data           data/prompts.json, version 2026-12-17
 Data sha256    33b13a088ed8993169734b667520061ba8ed2fb01fb5a33845317d3132ed293b

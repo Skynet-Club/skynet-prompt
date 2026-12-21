@@ -6,9 +6,11 @@
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import { createPortal } from "react-dom"
-// JSON is bundled into the client artifact; prompt reads never call the Host.
+// Bundled snapshot is only a fallback when the shared admin is unavailable.
 import payload from "../../../../data/prompts.json"
-import { ADMIN_ENSURE_PATH } from "../shared"
+import { ADMIN_ENSURE_PATH, LIBRARY_PATH } from "../shared"
+
+const BRAND = "Skynet.Club / Skynet-Pormpt"
 
 type Lang = "zh" | "en"
 type Focus = "cats" | "items"
@@ -51,10 +53,9 @@ const CATS = [
 ] as const
 
 const PROMPTS: Prompt[] = (payload as { items: Prompt[] }).items
-const CATEGORIES: Category[] = CATS.map(row => ({
-  ...row,
-  count: PROMPTS.filter(item => item.cat === row.key).length,
-}))
+function categoriesFor(items: Prompt[]): Category[] {
+  return CATS.map(row => ({ ...row, count: items.filter(item => item.cat === row.key).length }))
+}
 
 function promptText(item: Prompt, lang: Lang): string {
   return lang === "en" ? item.en || item.zh : item.zh
@@ -114,8 +115,9 @@ const CSS = `
   box-shadow: 0 24px 80px rgba(0, 0, 0, .55); outline: none;
   font: 14px/1.45 -apple-system, "Segoe UI", "PingFang SC", "Noto Sans SC", sans-serif;
 }
-.skp-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px 0; }
-.skp-brand { color: var(--skp-title); font: 700 13px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: nowrap; }
+.skp-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px 0; min-width: 0; }
+.skp-brand { color: var(--skp-title); font: 700 13px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.skp-top-meta { flex: none; display: flex; align-items: center; gap: 12px; margin-left: auto; }
 .skp-count { color: var(--skp-muted); font-size: 12px; white-space: nowrap; }
 .skp-hint { padding: 7px 14px 9px; color: var(--skp-muted); font-size: 12px; }
 .skp-grid { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 8px; min-height: 0; padding: 0 12px; }
@@ -150,16 +152,17 @@ const CSS = `
 .skp-link { color: #8fb39c; text-decoration: none; overflow-wrap: anywhere; }
 .skp-link:hover { text-decoration: underline; }
 .skp-empty { color: var(--skp-muted); padding: 12px; font-size: 13px; }
-.skp-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 14px 10px; }
+.skp-foot { display: flex; align-items: center; gap: 12px; padding: 8px 14px 10px; }
 .skp-foot-hint { color: var(--skp-muted); font-size: 12px; }
 .skp-manage {
-  flex: none; display: inline-flex; align-items: center; justify-content: center;
-  border: 1px solid var(--skp-focus); border-radius: 6px;
-  background: var(--skp-sel); color: var(--skp-sel-fg); padding: 6px 14px;
-  font: 600 12px/1 inherit; cursor: pointer;
+  flex: none; padding: 0; border: 0; background: transparent;
+  color: var(--skp-muted); font: inherit; font-size: 12px; line-height: 1.2;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px;
+  cursor: pointer;
 }
-.skp-manage:hover { background: #5a7638; }
-.skp-manage:disabled { opacity: .4; cursor: default; }
+.skp-manage:hover { color: var(--skp-title-focus); }
+.skp-manage:focus-visible { outline: 1px solid var(--skp-focus); outline-offset: 3px; border-radius: 2px; }
+.skp-manage:disabled { opacity: .5; cursor: default; text-decoration: none; }
 .skp-error { margin: 0 14px 8px; color: #c88370; font-size: 12px; }
 @media (max-width: 760px) {
   .skp-window { top: 3vh; width: 96vw; height: 56vh; }
@@ -195,8 +198,8 @@ function PromptButton({ picker }: { picker: PickerController }) {
     <button
       type="button"
       className="skp-trigger"
-      title="skynet-prompt：输入 ；； 打开提示词选择器"
-      aria-label="skynet-prompt"
+      title={`${BRAND}：输入 ；； 打开提示词选择器`}
+      aria-label={BRAND}
       onClick={() => picker.show()}
     >
       <PromptIcon />
@@ -327,10 +330,30 @@ function Picker({ picker, anchor, inputActions }: {
   const [itemIndex, setItemIndex] = useState(0)
   const [error, setError] = useState("")
   const [opening, setOpening] = useState(false)
+  const [prompts, setPrompts] = useState(PROMPTS)
   const windowRef = useRef<HTMLDivElement>(null)
 
-  const category = CATEGORIES[catIndex] ?? CATEGORIES[0]!
-  const rows = useMemo(() => PROMPTS.filter(item => item.cat === category.key), [category.key])
+  useEffect(() => {
+    let active: AbortController | undefined
+    const refresh = async () => {
+      active?.abort()
+      const request = new AbortController()
+      active = request
+      try {
+        const response = await fetch(LIBRARY_PATH, { cache: "no-store", signal: request.signal })
+        if (!response.ok) return
+        const library = await response.json() as { items?: Prompt[] }
+        if (!request.signal.aborted && Array.isArray(library?.items)) setPrompts(library.items)
+      } catch { /* retain the last readable snapshot */ }
+    }
+    void refresh()
+    window.addEventListener("focus", refresh)
+    return () => { active?.abort(); window.removeEventListener("focus", refresh) }
+  }, [])
+
+  const categories = useMemo(() => categoriesFor(prompts), [prompts])
+  const category = categories[catIndex] ?? categories[0]!
+  const rows = useMemo(() => prompts.filter(item => item.cat === category.key), [prompts, category.key])
   const current = rows[Math.min(itemIndex, Math.max(rows.length - 1, 0))]
   const t = useCallback((zh: string, en: string) => text(lang, zh, en), [lang])
 
@@ -422,7 +445,7 @@ function Picker({ picker, anchor, inputActions }: {
       event.preventDefault()
       const delta = event.key === "ArrowUp" ? -1 : 1
       if (focus === "cats") {
-        const next = Math.min(Math.max(catIndex + delta, 0), CATEGORIES.length - 1)
+        const next = Math.min(Math.max(catIndex + delta, 0), categories.length - 1)
         setCategory(next)
       } else {
         setFocus("items")
@@ -473,12 +496,17 @@ function Picker({ picker, anchor, inputActions }: {
   return (
     <div className="skp-window" ref={windowRef} style={anchorStyle} role="dialog" aria-modal="false"
       tabIndex={-1}
-      aria-label={t("skynet-prompt 提示词选择器", "skynet-prompt picker")}
+      aria-label={t(`${BRAND} 提示词选择器`, `${BRAND} picker`)}
       onKeyDown={onKeyDown}>
       <div className="skp-top">
-        <div className="skp-brand">skynet-prompt</div>
-        <div className="skp-count">
-          {lang === "zh" ? `${PROMPTS.length} 条 / ${CATEGORIES.length} 场景` : `${PROMPTS.length} items / ${CATEGORIES.length} scenes`}
+        <div className="skp-brand">{BRAND}</div>
+        <div className="skp-top-meta">
+          <button type="button" className="skp-manage" disabled={opening} onClick={() => { void openAdmin() }}>
+            {opening ? t("打开中…", "Opening…") : t("管理提示词", "Manage prompts")}
+          </button>
+          <div className="skp-count">
+            {lang === "zh" ? `${prompts.length} 条 / ${categories.length} 场景` : `${prompts.length} items / ${categories.length} scenes`}
+          </div>
         </div>
       </div>
       <div className="skp-hint">
@@ -491,7 +519,7 @@ function Picker({ picker, anchor, inputActions }: {
         <section className={`skp-col${focus === "cats" ? " skp-col-focus" : ""}`}>
           <div className="skp-colhead">{focus === "cats" ? "▸ " : ""}{t("场景", "Scenes")}</div>
           <div className="skp-list">
-            {CATEGORIES.map((row, index) => (
+            {categories.map((row, index) => (
               <button
                 key={row.key}
                 type="button"
@@ -545,9 +573,6 @@ function Picker({ picker, anchor, inputActions }: {
         <span className="skp-foot-hint">
           {t("双击条目可直接补入", "Double-click an item to insert")}
         </span>
-        <button type="button" className="skp-manage" disabled={opening} onClick={() => { void openAdmin() }}>
-          {opening ? t("打开中…", "Opening…") : t("管理提示词", "Manage prompts")}
-        </button>
       </div>
     </div>
   )

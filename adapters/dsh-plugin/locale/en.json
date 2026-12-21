@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Prompt picker",
-    "description": "Browse 106 sourced prompts by scene above the composer, insert the Chinese or English text at the cursor, and open the local prompt admin with Manage prompts.",
+    "description": "Browse 106 sourced prompts by scene above the composer, insert the Chinese or English text at the cursor, share one live prompt library across agents such as Hermes, and open the local admin with Manage prompts.",
     "detail": "docs/DETAIL.md"
   }
 }

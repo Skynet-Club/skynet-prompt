@@ -2747,6 +2747,7 @@ window.__ModuleLoader__.load({
 		];
 		// src/shared.ts
 		const ADMIN_ENSURE_PATH = "/skynet-prompt/admin/ensure";
+		const LIBRARY_PATH = "/skynet-prompt/library";
 		// src/client/index.tsx
 		/**
 		* DSH Web client half: a composer button, a `/p` command and a three-column
@@ -2754,6 +2755,7 @@ window.__ModuleLoader__.load({
 		* cursor through InputActions.insertText; "manage prompts" opens the local
 		* admin through the Host ensure route.
 		*/
+		const BRAND = "Skynet.Club / Skynet-Pormpt";
 		const CATS = [
 			{
 				key: "align",
@@ -2807,10 +2809,12 @@ window.__ModuleLoader__.load({
 			}
 		];
 		const PROMPTS = items;
-		const CATEGORIES = CATS.map((row) => ({
-			...row,
-			count: PROMPTS.filter((item) => item.cat === row.key).length
-		}));
+		function categoriesFor(items) {
+			return CATS.map((row) => ({
+				...row,
+				count: items.filter((item) => item.cat === row.key).length
+			}));
+		}
 		function promptText(item, lang) {
 			return lang === "en" ? item.en || item.zh : item.zh;
 		}
@@ -2863,8 +2867,9 @@ window.__ModuleLoader__.load({
   box-shadow: 0 24px 80px rgba(0, 0, 0, .55); outline: none;
   font: 14px/1.45 -apple-system, "Segoe UI", "PingFang SC", "Noto Sans SC", sans-serif;
 }
-.skp-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px 0; }
-.skp-brand { color: var(--skp-title); font: 700 13px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: nowrap; }
+.skp-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px 0; min-width: 0; }
+.skp-brand { color: var(--skp-title); font: 700 13px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.skp-top-meta { flex: none; display: flex; align-items: center; gap: 12px; margin-left: auto; }
 .skp-count { color: var(--skp-muted); font-size: 12px; white-space: nowrap; }
 .skp-hint { padding: 7px 14px 9px; color: var(--skp-muted); font-size: 12px; }
 .skp-grid { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 8px; min-height: 0; padding: 0 12px; }
@@ -2899,16 +2904,17 @@ window.__ModuleLoader__.load({
 .skp-link { color: #8fb39c; text-decoration: none; overflow-wrap: anywhere; }
 .skp-link:hover { text-decoration: underline; }
 .skp-empty { color: var(--skp-muted); padding: 12px; font-size: 13px; }
-.skp-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 14px 10px; }
+.skp-foot { display: flex; align-items: center; gap: 12px; padding: 8px 14px 10px; }
 .skp-foot-hint { color: var(--skp-muted); font-size: 12px; }
 .skp-manage {
-  flex: none; display: inline-flex; align-items: center; justify-content: center;
-  border: 1px solid var(--skp-focus); border-radius: 6px;
-  background: var(--skp-sel); color: var(--skp-sel-fg); padding: 6px 14px;
-  font: 600 12px/1 inherit; cursor: pointer;
+  flex: none; padding: 0; border: 0; background: transparent;
+  color: var(--skp-muted); font: inherit; font-size: 12px; line-height: 1.2;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px;
+  cursor: pointer;
 }
-.skp-manage:hover { background: #5a7638; }
-.skp-manage:disabled { opacity: .4; cursor: default; }
+.skp-manage:hover { color: var(--skp-title-focus); }
+.skp-manage:focus-visible { outline: 1px solid var(--skp-focus); outline-offset: 3px; border-radius: 2px; }
+.skp-manage:disabled { opacity: .5; cursor: default; text-decoration: none; }
 .skp-error { margin: 0 14px 8px; color: #c88370; font-size: 12px; }
 @media (max-width: 760px) {
   .skp-window { top: 3vh; width: 96vw; height: 56vh; }
@@ -2944,8 +2950,8 @@ window.__ModuleLoader__.load({
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
 				type: "button",
 				className: "skp-trigger",
-				title: "skynet-prompt：输入 ；； 打开提示词选择器",
-				"aria-label": "skynet-prompt",
+				title: `${BRAND}：输入 ；； 打开提示词选择器`,
+				"aria-label": BRAND,
 				onClick: () => picker.show(),
 				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PromptIcon, {})
 			});
@@ -3060,9 +3066,34 @@ window.__ModuleLoader__.load({
 			const [itemIndex, setItemIndex] = (0, react.useState)(0);
 			const [error, setError] = (0, react.useState)("");
 			const [opening, setOpening] = (0, react.useState)(false);
+			const [prompts, setPrompts] = (0, react.useState)(PROMPTS);
 			const windowRef = (0, react.useRef)(null);
-			const category = CATEGORIES[catIndex] ?? CATEGORIES[0];
-			const rows = (0, react.useMemo)(() => PROMPTS.filter((item) => item.cat === category.key), [category.key]);
+			(0, react.useEffect)(() => {
+				let active;
+				const refresh = async () => {
+					active?.abort();
+					const request = new AbortController();
+					active = request;
+					try {
+						const response = await fetch(LIBRARY_PATH, {
+							cache: "no-store",
+							signal: request.signal
+						});
+						if (!response.ok) return;
+						const library = await response.json();
+						if (!request.signal.aborted && Array.isArray(library?.items)) setPrompts(library.items);
+					} catch {}
+				};
+				refresh();
+				window.addEventListener("focus", refresh);
+				return () => {
+					active?.abort();
+					window.removeEventListener("focus", refresh);
+				};
+			}, []);
+			const categories = (0, react.useMemo)(() => categoriesFor(prompts), [prompts]);
+			const category = categories[catIndex] ?? categories[0];
+			const rows = (0, react.useMemo)(() => prompts.filter((item) => item.cat === category.key), [prompts, category.key]);
 			const current = rows[Math.min(itemIndex, Math.max(rows.length - 1, 0))];
 			const t = (0, react.useCallback)((zh, en) => text(lang, zh, en), [lang]);
 			(0, react.useEffect)(() => {
@@ -3145,7 +3176,7 @@ window.__ModuleLoader__.load({
 					event.preventDefault();
 					const delta = event.key === "ArrowUp" ? -1 : 1;
 					if (focus === "cats") {
-						const next = Math.min(Math.max(catIndex + delta, 0), CATEGORIES.length - 1);
+						const next = Math.min(Math.max(catIndex + delta, 0), categories.length - 1);
 						setCategory(next);
 					} else {
 						setFocus("items");
@@ -3191,17 +3222,28 @@ window.__ModuleLoader__.load({
 				role: "dialog",
 				"aria-modal": "false",
 				tabIndex: -1,
-				"aria-label": t("skynet-prompt 提示词选择器", "skynet-prompt picker"),
+				"aria-label": t(`${BRAND} 提示词选择器`, `${BRAND} picker`),
 				onKeyDown,
 				children: [
 					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 						className: "skp-top",
 						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 							className: "skp-brand",
-							children: "skynet-prompt"
-						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-							className: "skp-count",
-							children: lang === "zh" ? `${PROMPTS.length} 条 / ${CATEGORIES.length} 场景` : `${PROMPTS.length} items / ${CATEGORIES.length} scenes`
+							children: BRAND
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+							className: "skp-top-meta",
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+								type: "button",
+								className: "skp-manage",
+								disabled: opening,
+								onClick: () => {
+									openAdmin();
+								},
+								children: opening ? t("打开中…", "Opening…") : t("管理提示词", "Manage prompts")
+							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+								className: "skp-count",
+								children: lang === "zh" ? `${prompts.length} 条 / ${categories.length} 场景` : `${prompts.length} items / ${categories.length} scenes`
+							})]
 						})]
 					}),
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
@@ -3218,7 +3260,7 @@ window.__ModuleLoader__.load({
 									children: [focus === "cats" ? "▸ " : "", t("场景", "Scenes")]
 								}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 									className: "skp-list",
-									children: CATEGORIES.map((row, index) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+									children: categories.map((row, index) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
 										type: "button",
 										className: `skp-row${index === catIndex ? focus === "cats" ? " skp-row-active" : " skp-row-sel" : ""}`,
 										onClick: () => setCategory(index),
@@ -3298,20 +3340,12 @@ window.__ModuleLoader__.load({
 						role: "alert",
 						children: error
 					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 						className: "skp-foot",
-						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
 							className: "skp-foot-hint",
 							children: t("双击条目可直接补入", "Double-click an item to insert")
-						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
-							type: "button",
-							className: "skp-manage",
-							disabled: opening,
-							onClick: () => {
-								openAdmin();
-							},
-							children: opening ? t("打开中…", "Opening…") : t("管理提示词", "Manage prompts")
-						})]
+						})
 					})
 				]
 			});

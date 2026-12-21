@@ -148,8 +148,8 @@ def build_index(package: dict, meta: dict, items: list[dict], icon_path: Path,
                 repo_path: str = DEFAULT_REPO_PATH) -> dict:
     title_zh = "提示词选择器"
     title_en = "Prompt picker"
-    desc_zh = f"按场景浏览 {len(items)} 条带出处的提示词，把中文或英文正文补到光标处；还可打开本地管理后台管理提示词。"
-    desc_en = f"Browse {len(items)} sourced prompts by scene, insert the Chinese or English text at the cursor, and open the local prompt admin."
+    desc_zh = f"按场景浏览 {len(items)} 条带出处的提示词，把中文或英文正文补到光标处；与 Hermes 等 agent 共享同一份实时词库，还可打开本地管理后台管理提示词。"
+    desc_en = f"Browse {len(items)} sourced prompts by scene, insert the Chinese or English text at the cursor, share one live prompt library across agents such as Hermes, and open the local prompt admin."
     if source_type == "git":
         if not repository:
             raise SystemExit("--source git needs --repository (the repository web URL)")

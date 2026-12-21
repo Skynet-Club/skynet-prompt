@@ -1,7 +1,7 @@
 {
   "name": "dsh-skynet-prompt",
-  "version": "0.4.0",
-  "description": "Prompt picker for the DeepSeek Harness Web composer: browse 106 sourced prompts by scene, insert the Chinese or English text at the cursor, and open the local prompt admin.",
+  "version": "0.5.0",
+  "description": "Prompt picker for the DeepSeek Harness Web composer: browse 106 sourced prompts by scene, insert the Chinese or English text at the cursor, share one live prompt library across agents, and open the local admin from Manage prompts.",
   "icon": "./assets/prompt.svg",
   "license": "MIT",
   "author": "Skynet-Club",

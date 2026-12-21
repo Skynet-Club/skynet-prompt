@@ -7,7 +7,7 @@ import { spawn, type ChildProcess } from "node:child_process"
 import { existsSync } from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
-import { ADMIN_ENSURE_PATH, ADMIN_HEALTH_URL, ADMIN_ORIGIN } from "./shared"
+import { ADMIN_ENSURE_PATH, ADMIN_HEALTH_URL, ADMIN_ORIGIN, LIBRARY_PATH } from "./shared"
 
 export const name = "dsh-skynet-prompt"
 export const inject = ["webServer"]
@@ -119,12 +119,39 @@ export function apply(ctx: any): void {
     }
     return starting
   }
-  const sendJson = (res: any, status: number, payload: EnsureResult): void => {
+  const sendJson = (res: any, status: number, payload: unknown): void => {
     res.statusCode = status
     res.setHeader("content-type", "application/json; charset=utf-8")
     res.setHeader("cache-control", "no-store")
     res.end(JSON.stringify(payload))
   }
+  ctx.effect(() => ctx.webServer.register({
+    kind: "exact",
+    path: LIBRARY_PATH,
+    auth: "required",
+    handler: async (req: any, res: any, peer: any) => {
+      if (peer?.principal?.kind !== "owner") {
+        sendJson(res, 403, { ok: false, error: "owner access required" })
+        return
+      }
+      if (req.method !== "GET") {
+        res.setHeader("allow", "GET")
+        sendJson(res, 405, { ok: false, error: "GET required" })
+        return
+      }
+      try {
+        const upstream = await fetch(`${ADMIN_ORIGIN}api/export`, {
+          redirect: "error", signal: AbortSignal.timeout(2000),
+        })
+        if (!upstream.ok) throw new Error("admin unavailable")
+        const library = await upstream.json() as { items?: unknown[] }
+        if (!Array.isArray(library?.items)) throw new Error("invalid library")
+        sendJson(res, 200, library)
+      } catch {
+        sendJson(res, 503, { ok: false, error: "local prompt library unavailable" })
+      }
+    },
+  }), "dsh-skynet-prompt: live library")
   ctx.effect(() => ctx.webServer.register({
     kind: "exact",
     path: ADMIN_ENSURE_PATH,
