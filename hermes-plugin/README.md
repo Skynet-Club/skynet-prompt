@@ -26,10 +26,11 @@ Check, 加读者 Reader, 加执行 Execution, 加时间 Time.
 - Inserted text is always the `zh` field verbatim, inline at the caret, no blank line.
   The insertion toast names the scene and the inserted prompt (in the panel's
   current language). Undo works as usual.
-- The footer's **管理提示词 / Manage prompts** button opens the local prompt-library
-  admin (http://127.0.0.1:8788/) in the default browser. If the admin is not
-  running it reveals `start-admin.cmd` in Explorer so you can start it, then
-  press the button again.
+- The **管理提示词 / Manage prompts** button (next to the language pill) starts
+  the local prompt-library admin (http://127.0.0.1:8788/) if it is not running —
+  through the Python half's `/skynet-admin` slash command — and opens it in the
+  default browser. If the backend cannot be started it reveals `start-admin.cmd`
+  in Explorer so you can launch it manually.
 
 ## Install
 
@@ -56,20 +57,28 @@ official package ships the 75 `verbatim` entries; this plugin keeps all 106.
 
 ## Disclosure
 
-Desktop-only plugin. It **does not** read or write files, run shell commands,
-store credentials, send telemetry, or self-update. It uses only the Hermes
-Desktop plugin SDK: `ctx.register` (composer panel, keybind, palette entry),
+Desktop half (`desktop/plugin.js`) plus a small Python half (`__init__.py`).
+The desktop half does not read or write files, store credentials, send
+telemetry, or self-update; it uses only the Hermes Desktop plugin SDK:
+`ctx.register` (composer panel, keybind, palette entry),
 `host.composer.getDraft/setDraft/insertText/focus`, `host.notify`, the OS door
 (`ctx.os.openExternal` to open the admin, `ctx.os.revealPath` to reveal its
 launcher), and a 350 ms `ctx.setInterval` poll of the composer draft to catch
-the `；；` / `;;` sentinel. The "manage prompts" button performs one
-best-effort `no-cors` reachability probe of the local admin before opening it.
-The poll calls `setDraft` only when the draft ends with a trigger; a `keydown`
-listener is attached to `window` only while the picker is open. The prompt data
-is inlined in `desktop/plugin.js`; no background process survives the plugin
-being unloaded, and the poll timer only runs while the plugin is enabled. No
-agent tools, hooks, middleware, config schema or environment variables are
-declared.
+the `；；` / `;;` sentinel. The "manage prompts" button performs a best-effort
+`no-cors` reachability probe of the local admin and, when it is down, asks the
+Python half to start it via `host.request('slash.exec', '/skynet-admin')`.
+
+The Python half registers the `/skynet-admin` slash command and, when the admin
+is not healthy, spawns `psup admin --no-open` (Windows: `start-admin.cmd`) as a
+detached, hidden child with stdin/stdout/stderr discarded — shell access
+disclosed here. It does not read or write prompt data itself and makes no
+network requests beyond a loopback health check of http://127.0.0.1:8788/api/health.
+It expects the skynet-prompt checkout at `D:\Programs\skynet-prompt` (the same
+path the desktop half and `start-admin.cmd` use). The prompt data is inlined in
+`desktop/plugin.js`; no background process survives the plugin being unloaded
+(the admin is the user's own detached process, not owned by the plugin), and the
+draft-poll timer only runs while the plugin is enabled. No agent tools, hooks,
+middleware, config schema or environment variables are declared.
 
 ## License
 
