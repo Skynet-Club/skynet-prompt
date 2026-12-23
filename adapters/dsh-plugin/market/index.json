@@ -48,11 +48,11 @@
       "versions": [
         {
           "version": "0.5.1",
-          "publishTimestamp": 1797992467,
+          "publishTimestamp": 1797993434,
           "source": {
             "type": "git",
             "url": "https://github.com/Skynet-Club/skynet-prompt",
-            "commit": "c90ce137995a0ac679d85d9072e31eacc18020e8",
+            "commit": "5231b85237968016a1ced834499231ca58769d0d",
             "path": "adapters/dsh-plugin"
           },
           "engines": {
