@@ -1,12 +1,12 @@
 name: skynet-prompt
 label: Skynet Prompt
-version: 1.1.0
+version: 1.1.1
 author: Skynet-Club
 license: MIT
 homepage: https://github.com/Skynet-Club/skynet-prompt
 description: >
-  Prompt picker for the Hermes Desktop composer: 106 sourced prompts (75
-  verbatim, 24 paraphrase, 7 unverified) with Chinese and English text across
+  Prompt picker for the Hermes Desktop composer: 105 sourced prompts (75
+  verbatim, 24 paraphrase, 6 unverified) with Chinese and English text across
   10 scenes, inserted at the caret. Open it with ;; (or ；；) at the end of the
   composer text, Ctrl+Alt+P, or the command palette. A "Manage prompts" button
   next to the language pill opens http://127.0.0.1:8788/ in the default browser;

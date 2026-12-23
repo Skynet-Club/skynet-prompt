@@ -1,6 +1,6 @@
 # Skynet Prompt — Hermes Desktop plugin
 
-Pick one of 106 sourced prompt-engineering prompts inside the Hermes Desktop
+Pick one of 105 sourced prompt-engineering prompts inside the Hermes Desktop
 composer and insert it at the caret. The library draws on Andrej Karpathy,
 Felix Rieseberg, Anthropic, OpenAI, Daniel Miessler / Fabric, 云中江树 / LangGPT,
 DAIR.AI / Elvis Saravia, Lauren Tan and CC0 contributors from prompts.chat —
@@ -11,7 +11,7 @@ every entry keeps its author and source link.
 ## What it does
 
 A 1:1:2 panel opens above the composer: **场景类目 / 提示词列表 / 提示词详情**
-(Categories / Prompts / Detail). 106 entries in 10 scenes: 加对齐 Align, 加目标
+(Categories / Prompts / Detail). 105 entries in 10 scenes: 加对齐 Align, 加目标
 Goal, 加深度 Depth, 加广度 Breadth, 加约束 Constraints, 加证据 Evidence, 加检验
 Check, 加读者 Reader, 加执行 Execution, 加时间 Time.
 
@@ -50,12 +50,15 @@ Local development: copy this directory to `~/.hermes/plugins/skynet-prompt/`
 
 ## Data and evidence
 
-Library version `2026-12-17`: 106 prompts, 10 scenes, 75 `verbatim` (quotable as
-the author's own words), 24 `paraphrase` (someone else's organised notes), 7
+Library version `2026-12-23`: 105 prompts, 10 scenes, 75 `verbatim` (quotable as
+the author's own words), 24 `paraphrase` (someone else's organised notes), 6
 `unverified` (unconfirmed attribution). The panel only shows body + author +
 source; the evidence class and source URL live on each entry (`nature`, `url`)
 and in the upstream `data/prompts.json` in this repository. The all-verbatim
-official package ships the 75 `verbatim` entries; this plugin keeps all 106.
+official package ships the 75 `verbatim` entries; this plugin keeps all 105.
+
+Version `1.1.1` (2026-12-23) drops one entry, `kp-verify-16`, because it
+embedded a machine login and password; nothing else changed.
 
 ## Disclosure
 

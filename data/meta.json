@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "version": "2026-12-17",
-  "count": 106,
+  "version": "2026-12-23",
+  "count": 105,
   "official_count": 75,
-  "sha256": "33b13a088ed8993169734b667520061ba8ed2fb01fb5a33845317d3132ed293b",
+  "sha256": "6b1d99e84eebb6bbcd4cea39ca9c47c84b073b7d00fb0c36e058350d43699c0a",
   "cats": {
     "align": {
       "name": "加对齐",
@@ -48,7 +48,7 @@
     "execution": {
       "name": "加执行",
       "en": "Execution",
-      "count": 33
+      "count": 32
     },
     "time": {
       "name": "加时间",
@@ -58,15 +58,15 @@
   },
   "evidence": {
     "paraphrase": 24,
-    "unverified": 7,
+    "unverified": 6,
     "verbatim": 75
   },
   "rights": {
     "explicit-license": 25,
-    "short-quotation-with-attribution": 81
+    "short-quotation-with-attribution": 80
   },
   "natures": {
-    "未核实": 7,
+    "未核实": 6,
     "本人原文": 13,
     "他人整理": 24,
     "项目原文": 62
