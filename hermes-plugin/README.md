@@ -26,10 +26,12 @@ Check, 加读者 Reader, 加执行 Execution, 加时间 Time.
 - Inserted text is always the `zh` field verbatim, inline at the caret, no blank line.
   The insertion toast names the scene and the inserted prompt (in the panel's
   current language). Undo works as usual.
-- **管理提示词 / Manage prompts** (next to the language pill) starts the existing
-  local admin if needed and opens http://127.0.0.1:8788/ in the default browser.
-  Save there once, then reopen either picker's panel (or return focus to its
-  open panel) to read the same updated library. The bundled snapshot remains
+- **管理提示词 / Manage prompts** (next to the language pill) opens
+  http://127.0.0.1:8788/ in the default browser. If that admin is not running it
+  is started first, but only after you set **Skynet Prompt folder** in
+  Settings → Plugins (empty by default; nothing is started until it is set).
+  Save in the admin once, then reopen either picker's panel (or return focus to
+  its open panel) to read the same updated library. The bundled snapshot remains
   available offline.
 
 ## Install
@@ -63,10 +65,13 @@ existing admin's `GET /api/export` at a fixed loopback address. Both pickers
 use the same source; this adapter does not store or write prompt data.
 `POST /admin/ensure` runs only on a user click: it reuses the running admin
 or starts the project's existing `psup admin --no-open` directly using the
-current Python interpreter (no shell or user-supplied command). The shared
-admin may stay running after the picker closes. The gateway plugin must
-be enabled for these routes, and the checkout must be at
-`D:\Programs\skynet-prompt` to start the admin from Hermes on this Windows PC.
+current Python interpreter (no shell or user-supplied command), with a
+minimal environment (Windows/Python variables only — provider keys and other
+Hermes environment variables are not passed) and only when the plugin's
+**Skynet Prompt folder** setting points at that checkout. The setting is empty
+by default and nothing is started until it is set. The shared admin may stay
+running after the picker closes; it is separate code that the Hermes plugin
+catalog review does not cover, and its own repository is responsible for it.
 The button opens the fixed loopback URL through `ctx.os.openExternal`.
 The existing draft trigger only reads the draft while the picker is closed;
 keyboard navigation is attached only while the picker is open. There is

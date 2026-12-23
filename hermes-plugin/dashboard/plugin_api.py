@@ -12,15 +12,48 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import JSONResponse
 
 router = APIRouter()
+PLUGIN_ID = "skynet-prompt"
 ADMIN_ORIGIN = "http://127.0.0.1:8788/"
-ROOT = Path(r"D:\Programs\skynet-prompt")
 _lock = Lock()
 _child = None
+
+# Only the variables the Windows Python runtime needs. Hermes's own environment
+# (provider keys, tokens, session paths) is not passed to the child process.
+_CHILD_ENV_KEYS = (
+    "SYSTEMROOT", "SYSTEMDRIVE", "WINDIR", "COMSPEC", "PATHEXT",
+    "PATH", "TEMP", "TMP", "USERPROFILE", "LOCALAPPDATA", "APPDATA",
+    "PROGRAMDATA", "PROGRAMFILES", "PROGRAMFILES(X86)", "OS",
+    "NUMBER_OF_PROCESSORS", "PROCESSOR_ARCHITECTURE",
+)
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
+
+
+def _admin_dir():
+    """The checkout chosen under Settings -> Plugins; empty means the button starts nothing."""
+    try:
+        from hermes_cli.config import load_config_readonly
+        config = load_config_readonly() or {}
+        plugin = config.get("plugins") if isinstance(config, dict) else None
+        entries = plugin.get("entries") if isinstance(plugin, dict) else None
+        entry = entries.get(PLUGIN_ID) if isinstance(entries, dict) else None
+        settings = entry.get("settings") if isinstance(entry, dict) else None
+        raw = settings.get("admin_dir") if isinstance(settings, dict) else ""
+    except Exception:
+        return None
+    if not isinstance(raw, str) or not raw.strip():
+        return None
+    return Path(raw.strip()).expanduser()
+
+
+def _child_env():
+    env = {key: os.environ[key] for key in _CHILD_ENV_KEYS if key in os.environ}
+    env["PYTHONUTF8"] = "1"
+    env["PYTHONIOENCODING"] = "utf-8"
+    return env
 
 
 def _read_library():
@@ -56,14 +89,17 @@ def ensure_admin():
     with _lock:
         if _ready():
             return {"ok": True}
-        entry = ROOT / "psup"
+        root = _admin_dir()
+        if root is None:
+            raise HTTPException(409, "Set the Skynet Prompt folder in Settings -> Plugins first")
+        entry = root / "psup"
         if os.name != "nt" or not entry.is_file():
-            raise HTTPException(503, "Local Skynet Prompt checkout not found")
+            raise HTTPException(503, "Skynet Prompt folder has no psup entry point")
         try:
             if _child is None or _child.poll() is not None:
                 _child = subprocess.Popen(
-                    [sys.executable, str(entry), "admin", "--no-open"], cwd=ROOT,
-                    creationflags=subprocess.CREATE_NO_WINDOW,
+                    [sys.executable, str(entry), "admin", "--no-open"], cwd=root,
+                    env=_child_env(), creationflags=subprocess.CREATE_NO_WINDOW,
                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                 )
         except OSError as exc:

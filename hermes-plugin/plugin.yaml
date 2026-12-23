@@ -9,11 +9,17 @@ description: >
   verbatim, 24 paraphrase, 7 unverified) with Chinese and English text across
   10 scenes, inserted at the caret. Open it with ;; (or ；；) at the end of the
   composer text, Ctrl+Alt+P, or the command palette. A "Manage prompts" button
-  next to the language pill starts the existing Skynet Prompt admin on this
-  Windows PC if needed and opens http://127.0.0.1:8788/ in the default browser.
-  On open and focus the picker reads the same library as DeepSeek Harness via
-  the plugin's authenticated Hermes backend; bundled data is the offline fallback.
-  The backend reads the fixed loopback export and invokes the project Python
-  entry point (no shell). It expects the checkout at D:\Programs\skynet-prompt.
+  next to the language pill opens http://127.0.0.1:8788/ in the default browser;
+  when that admin is not running and the "Skynet Prompt folder" setting points
+  to a Skynet Prompt checkout, the plugin starts it with a minimal environment.
+  Setting is empty by default and nothing starts until it is set. On open and
+  focus the picker reads the same library as DeepSeek Harness via the plugin's
+  authenticated Hermes backend; bundled data is the offline fallback.
+config_schema:
+  admin_dir:
+    type: str
+    default: ""
+    label: "Skynet Prompt folder"
+    description: "Path to the Skynet Prompt checkout (the folder holding psup). Empty by default; the Manage prompts button starts nothing until this is set."
 requires_hermes: ">=1.0.0"
 tags: [desktop, prompts, prompt-library]
