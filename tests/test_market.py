@@ -86,3 +86,23 @@ def test_market_zip_no_secrets():
         for name in zf.namelist():
             text = zf.read(name).decode("utf-8", errors="replace")
             assert not secret_pat.search(text), f"secret in {name}"
+
+
+def test_dsh_plugin_ships_bundled_backend():
+    """A marketplace install has no repo beside it; the admin must be inside the package."""
+    plugin = ROOT / "adapters" / "dsh-plugin"
+    backend = plugin / "backend"
+    for rel in (
+        "psup", "skynet_prompt/admin.py", "skynet_prompt/catalog.py",
+        "skynet_prompt/admin_ui/index.html", "data/prompts.json", "data/meta.json",
+    ):
+        bundled = backend / rel
+        assert bundled.is_file(), f"missing bundled backend file: {rel}"
+        if rel.startswith("skynet_prompt/") or rel.startswith("data/"):
+            source = ROOT / (rel if rel.startswith("data/") else rel)
+            assert bundled.read_bytes() == source.read_bytes(), f"stale bundled file: {rel}"
+    package = json.loads((plugin / "package.json").read_text(encoding="utf-8"))
+    assert "backend" in package["files"]
+    host = (plugin / "src" / "index.ts").read_text(encoding="utf-8")
+    assert "BUNDLED_BACKEND_DIR" in host and "SKYNET_PROMPT_DATA" in host
+    assert not list(backend.rglob("__pycache__")), "rebuild backend before publishing"

@@ -2,7 +2,7 @@
 
 <img src="assets/icon.png" width="72" alt="Skynet Prompt">
 
-给 AI Agent 会话框补一条提示词：本地、只读、带出处。当前版本 **0.5.0**。
+给 AI Agent 会话框补一条提示词：本地、只读、带出处。当前版本 **0.5.1**。
 
 - 106 条提示词，10 个场景：加对齐 / 加目标 / 加深度 / 加广度 / 加约束 / 加证据 / 加检验 / 加读者 / 加执行 / 加时间；每条都有 `zh` + `en`，选择器里 `Tab` 切换整个窗体；75 条逐字可核，24 条他人整理，7 条未核实。
 - 内容来自 Karpathy、Felix Rieseberg、Daniel Miessler / Fabric contributors、云中江树 / LangGPT、DAIR.AI / Elvis Saravia 和 prompts.chat 的 CC0 贡献者。

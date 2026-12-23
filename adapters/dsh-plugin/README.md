@@ -4,6 +4,8 @@ DeepSeek Harness 的提示词选择器：在会话输入框里按场景浏览 10
 
 ![icon](assets/prompt.svg)
 
+从 npm / 插件市场安装后**不需要另装源码目录**：点击「管理提示词」时插件会启动包内自带的 Python 后台（纯标准库），首次启动会把 106 条初始数据复制到用户自己的数据目录，之后的编辑都保存在那里，升级插件不会覆盖。
+
 ## 安装
 
 ### 从 DSH 插件市场索引（推荐）
@@ -44,6 +46,14 @@ dsh plugin --profile desktop add "file:C:/path/to/skynet-prompt/adapters/dsh-plu
 
 每次打开选择器会从共用后台读取最新词库，窗口重新获得焦点时也会刷新；后台不可用时回退到内嵌的 106 条快照。DeepSeek Harness 的「管理提示词」与 Hermes 的「管理提示词 / Manage prompts」共用同一个后台，因此任一入口在 http://127.0.0.1:8788/ 保存后，两个选择器重新打开（或回到其窗口）即可看到同一份最新数据。
 
+用户数据目录：
+
+- Windows：`%LOCALAPPDATA%\skynet-prompt\data`
+- macOS：`~/Library/Application Support/skynet-prompt/data`
+- Linux：`${XDG_DATA_HOME:-~/.local/share}/skynet-prompt/data`
+
+可用环境变量覆盖：`SKYNET_PROMPT_DATA` 指定数据目录；`SKYNET_PROMPT_ROOT` 指定已有的 skynet-prompt 源码目录（此时优先使用该源码目录里的 `psup` 和 `data`，与开发仓库共用数据）。
+
 ## 包内容
 
 ```text
@@ -51,6 +61,7 @@ package.json        包清单、bundle patch、客户端注入声明
 cordis.patch.yml    把宿主半边挂进 profile 的 patch
 lib/index.js        宿主半边（实时词库代理 + 「管理提示词」入口）
 lib/client.js       打包好的 Web 客户端（含 106 条提示词数据）
+backend/            随包后台：psup、skynet_prompt(Python) 与初始 data 快照
 locale/zh.json      展示元数据（中文）
 locale/en.json      展示元数据（英文）
 docs/DETAIL.md      插件详情页
@@ -76,8 +87,9 @@ pnpm exec tsdown            # 由 tsdown.config.mjs 产出 lib/index.js + lib/cl
 
 `src/client/index.tsx` 在构建时 `import payload from "../../../../data/prompts.json"`，所以构建需要在完整仓库里跑。改完数据或界面要重新产出 `lib/client.js`。
 
-生成 `NOTICE` 与市场索引条目：
+生成打包后的后台快照、`NOTICE` 与市场索引条目：
 
 ```sh
+python scripts/build_dsh_backend.py
 python scripts/build_market.py
 ```
